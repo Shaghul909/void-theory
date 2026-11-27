@@ -92,6 +92,36 @@ export default function ProductPage() {
     setTimeout(() => setMessage(""), 2500);
   }
 
+function addToWishlist() {
+  const existingWishlist = JSON.parse(
+    localStorage.getItem("void-theory-wishlist") || "[]"
+  );
+
+  const alreadySaved = existingWishlist.find(
+    (item) => item.id === params.id
+  );
+
+  if (alreadySaved) {
+    setMessage("Already in your wishlist");
+  } else {
+    existingWishlist.push({
+      id: params.id,
+      name: product.name,
+      price: product.price,
+      image: product.images[0],
+    });
+
+    localStorage.setItem(
+      "void-theory-wishlist",
+      JSON.stringify(existingWishlist)
+    );
+
+    setMessage("Added to your wishlist");
+  }
+
+  setTimeout(() => setMessage(""), 2500);
+}
+
   return (
     <main className="min-h-screen bg-[#F5EFE7] text-[#4A100E]">
 
@@ -227,6 +257,14 @@ export default function ProductPage() {
             >
               ADD TO BAG — Rs. {(product.price * quantity).toLocaleString("en-PK")}
             </button>
+
+<button
+  onClick={addToWishlist}
+  className="w-full mt-3 border border-[#4A100E] py-5 text-xs tracking-[0.2em] text-[#4A100E] hover:bg-[#4A100E] hover:text-white transition duration-300"
+>
+  ♡ ADD TO WISHLIST
+</button>
+
 
             {message && (
               <div className="mt-4 border border-[#DCCFC2] bg-[#E9DED2] p-4 text-center text-sm animate-pulse">
