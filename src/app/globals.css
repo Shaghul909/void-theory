@@ -15,7 +15,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -313,4 +313,14 @@ a {
   .campaign img {
     height: 300px;
   }
+}
+
+/* Global Navigation Color Fix */
+body > header,
+body header {
+  color: #4A100E;
+}
+
+body header a {
+  color: #4A100E !important;
 }

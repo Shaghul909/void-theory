@@ -4,20 +4,20 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-export default function BagPage() {
+export default function CartPage() {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
     const saved = JSON.parse(
-      localStorage.getItem("void-theory-bag") || "[]"
+      localStorage.getItem("void-theory-cart") || "[]"
     );
     setItems(saved);
   }, []);
 
-  function updateBag(updatedItems) {
+  function updateCart(updatedItems) {
     setItems(updatedItems);
     localStorage.setItem(
-      "void-theory-bag",
+      "void-theory-cart",
       JSON.stringify(updatedItems)
     );
     window.dispatchEvent(new Event("cart-updated"));
@@ -29,11 +29,11 @@ export default function BagPage() {
       1,
       updated[index].quantity + amount
     );
-    updateBag(updated);
+    updateCart(updated);
   }
 
   function removeItem(index) {
-    updateBag(items.filter((_, i) => i !== index));
+    updateCart(items.filter((_, i) => i !== index));
   }
 
   const subtotal = items.reduce(
@@ -43,25 +43,26 @@ export default function BagPage() {
 
   return (
     <main className="min-h-screen bg-[#F5EFE7] text-[#4A100E]">
-      <section className="mx-auto max-w-6xl px-6 py-16">
+      <section className="mx-auto max-w-[1450px] px-6 py-16 md:px-12 lg:px-16">
 
         <p className="mb-4 text-xs tracking-[0.25em]">
-          VOID THEORY / YOUR BAG
+          VOID THEORY / YOUR CART
         </p>
 
-        <h1 className="mb-12 text-5xl">
-          Shopping bag.
+        <h1 className="mb-12 font-serif text-5xl">
+          Shopping cart.
         </h1>
 
         {items.length === 0 ? (
           <div className="border-t border-[#DCCFC2] py-16 text-center">
-            <h2 className="mb-4 text-2xl">
-              Your bag is currently empty.
+            <h2 className="mb-4 font-serif text-2xl">
+              Your cart is currently empty.
             </h2>
 
             <Link
               href="/t-shirts"
-              className="inline-block bg-[#4A100E] px-8 py-4 text-xs tracking-widest text-white"
+              className="inline-flex items-center justify-center bg-[#4A100E] px-8 py-4 text-xs font-medium tracking-widest transition-colors duration-300 hover:bg-[#70251F]"
+              style={{ color: "#FFFFFF" }}
             >
               CONTINUE SHOPPING
             </Link>
@@ -99,20 +100,26 @@ export default function BagPage() {
                       </div>
 
                       <div className="flex items-center gap-4 text-sm">
-                        <button onClick={() => changeQuantity(index, -1)}>
+                        <button
+                          onClick={() => changeQuantity(index, -1)}
+                          aria-label="Decrease quantity"
+                        >
                           −
                         </button>
 
                         <span>{item.quantity}</span>
 
-                        <button onClick={() => changeQuantity(index, 1)}>
+                        <button
+                          onClick={() => changeQuantity(index, 1)}
+                          aria-label="Increase quantity"
+                        >
                           +
                         </button>
                       </div>
 
                       <button
                         onClick={() => removeItem(index)}
-                        className="w-fit text-xs underline"
+                        className="mt-3 inline-flex w-fit items-center text-[11px] font-medium tracking-wider text-[#4A100E] transition-colors duration-300 hover:text-[#A33A32] hover:underline underline-offset-4"
                       >
                         Remove
                       </button>
@@ -127,7 +134,9 @@ export default function BagPage() {
             </section>
 
             <aside className="h-fit bg-[#EEE4D9] p-7">
-              <h2 className="mb-7 text-xl">Order summary</h2>
+              <h2 className="mb-7 font-serif text-xl">
+                Order summary
+              </h2>
 
               <div className="mb-4 flex justify-between text-sm">
                 <span>Subtotal</span>
@@ -142,12 +151,15 @@ export default function BagPage() {
               <div className="border-t border-[#D5C5B7] pt-5">
                 <div className="mb-7 flex justify-between">
                   <strong>Total</strong>
-                  <strong>Rs. {subtotal.toLocaleString("en-PK")}</strong>
+                  <strong>
+                    Rs. {subtotal.toLocaleString("en-PK")}
+                  </strong>
                 </div>
 
                 <Link
                   href="/checkout"
-                  className="block bg-[#4A100E] py-5 text-center text-xs tracking-widest text-white"
+                  className="block bg-[#4A100E] py-5 text-center text-xs tracking-widest transition-colors duration-300 hover:bg-[#70251F]"
+                  style={{ color: "#FFFFFF" }}
                 >
                   CONTINUE TO CHECKOUT
                 </Link>

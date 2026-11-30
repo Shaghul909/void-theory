@@ -1,47 +1,28 @@
 
 import Link from "next/link";
 
+
 const products = [
-  {
-    name: "Khuwaaish Graphic Tee",
-    price: "Rs. 2,490",
-    image: "/images/khuwaaish-product.jpeg",
-    slug: "khuwaaish",
-  },
   {
     name: "Sabr Graphic Tee",
     price: "Rs. 2,490",
-    image: "/images/sabr-product.jpeg",
+    image: "/images/sabr-model.png",
     slug: "sabr",
   },
+  {
+    name: "Currency of Memories Hoodie",
+    price: "Rs. 2,899",
+    image: "/images/memories-model-back.png",
+    slug: "memories",
+  },
 ];
+
 
 export default function Home() {
   return (
     <main className="home-page">
-      <div className="announcement">
-        MADE IN PAKISTAN · THE URDU SERIES — NOW INTRODUCING
-      </div>
 
-      <header className="navbar">
-        <Link href="/" className="brand">
-          VOID THEORY
-          <span>BEYOND THE ORDINARY</span>
-        </Link>
-
-        <nav className="nav-links">
-          <Link href="/shop/t-shirts">T-SHIRTS</Link>
-          <Link href="/shop/hoodies">HOODIES</Link>
-          <Link href="/about">OUR STORY</Link>
-          <Link href="/contact">CONTACT US</Link>
-        </nav>
-
-        <div className="nav-actions">
-          <Link href="/login">ACCOUNT</Link>
-          <Link href="/your-cart">YOUR CART</Link>
-        </div>
-      </header>
-
+      {/* Hero Section */}
       <section className="hero">
         <div className="hero-image">
           <img
@@ -51,7 +32,9 @@ export default function Home() {
         </div>
 
         <div className="hero-content">
-          <p className="eyebrow">THE URDU SERIES · CHAPTER 01</p>
+          <p className="eyebrow">
+            THE URDU SERIES · CHAPTER 01
+          </p>
 
           <h1>
             Beyond
@@ -64,12 +47,13 @@ export default function Home() {
             Discover clothing that carries meaning.
           </p>
 
-          <Link href="/shop/t-shirts" className="primary-button">
+          <Link href="/t-shirts" className="primary-button">
             EXPLORE THE COLLECTION →
           </Link>
         </div>
       </section>
 
+      {/* Featured Collection */}
       <section className="collection" id="collection">
         <div className="section-heading">
           <div>
@@ -77,7 +61,9 @@ export default function Home() {
             <h2>Featured pieces.</h2>
           </div>
 
-          <Link href="/shop/t-shirts">VIEW ALL T-SHIRTS →</Link>
+          <Link href="/t-shirts">
+            VIEW ALL T-SHIRTS →
+          </Link>
         </div>
 
         <div className="product-grid">
@@ -100,6 +86,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Campaign Section */}
       <section className="campaign">
         <img
           src="/images/campaign-gallery.jpeg"
@@ -115,11 +102,91 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Footer */}
       <footer className="footer">
-        <h2>VOID THEORY</h2>
-        <p>BEYOND THE ORDINARY.</p>
-        <span>MADE IN PAKISTAN · EST. 2026</span>
+        <div className="mx-auto max-w-[1450px] px-6 py-12 md:px-12 lg:px-16">
+
+          <div className="grid grid-cols-1 gap-10 text-center md:grid-cols-2 md:text-left">
+
+            {/* Brand Information */}
+            <div>
+              <h2 className="text-2xl tracking-[0.15em]">
+                VOID THEORY
+              </h2>
+
+              <p className="mt-3 text-xs tracking-[0.2em]">
+                BEYOND THE ORDINARY.
+              </p>
+
+              <p className="mt-2 text-[10px] tracking-[0.2em] opacity-70">
+                MADE IN PAKISTAN · EST. 2026
+              </p>
+            </div>
+
+            {/* Customer Support */}
+            <div className="md:justify-self-end">
+              <h3 className="mb-5 text-xs font-semibold tracking-[0.25em]">
+                CUSTOMER SUPPORT
+              </h3>
+
+              <div className="space-y-3 text-sm">
+
+                {/* WhatsApp */}
+                <a
+                  href="https://wa.me/923322604333"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block transition hover:opacity-60"
+                >
+                  03322604333
+                </a>
+
+                {/* Instagram */}
+                <a
+                  href="https://www.instagram.com/shop.void.theory/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block transition hover:opacity-60"
+                >
+                  Instagram
+                </a>
+
+                {/* Email */}
+                <a
+                  href="mailto:support@voidtheory.com"
+                  className="block transition hover:opacity-60"
+                >
+                  support@voidtheory.com
+                </a>
+
+              </div>
+            </div>
+
+          </div>
+
+          {/* NOVA.CS Credit */}
+          <div className="mt-12 border-t border-white/20 pt-8 text-center">
+
+            <p className="mb-3 text-[10px] font-medium tracking-[0.3em] text-[#D9B99A]">
+              WEBSITE DESIGNED & DEVELOPED BY
+            </p>
+
+            <p className="text-3xl font-semibold tracking-[0.2em] text-[#F5EFE7] md:text-4xl">
+              NOVA<span className="text-[#F5EFE7]">.CS</span>
+            </p>
+
+            <a
+              href="mailto:contact-us@nova.cs"
+              className="mt-4 inline-block text-sm tracking-wide text-[#D9B99A] transition hover:text-white"
+            >
+              contact-us@nova.cs
+            </a>
+
+          </div>
+
+        </div>
       </footer>
+
     </main>
   );
 }
