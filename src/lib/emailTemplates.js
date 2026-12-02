@@ -253,7 +253,7 @@ export function orderConfirmationEmail(order) {
                     </a>
                   </td>
                   <td style="padding: 0 8px;">
-                    <a href="mailto:support@voidtheory.com" style="display: inline-block; border: 1px solid #4A100E; color: #4A100E; text-decoration: none; font-size: 11px; letter-spacing: 2px; padding: 12px 24px; border-radius: 4px;">
+                    <a href="mailto:support@shopvoidtheory.com" style="display: inline-block; border: 1px solid #4A100E; color: #4A100E; text-decoration: none; font-size: 11px; letter-spacing: 2px; padding: 12px 24px; border-radius: 4px;">
                       EMAIL US
                     </a>
                   </td>
