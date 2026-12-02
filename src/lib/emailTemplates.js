@@ -229,6 +229,37 @@ export function orderStatusEmail(order, newStatus) {
 
   const body = messages[newStatus] || "Your order status has been updated.";
 
+  // Build items list if available
+  const items = order.order_items || [];
+  const itemsHTML = items.length > 0
+    ? `
+      <p style="margin: 28px 0 4px 0; font-family: Arial, sans-serif; font-size: 10px; letter-spacing: 3px; color: #98766A; border-bottom: 1px solid #EDE2D6; padding-bottom: 12px;">
+        ORDER SUMMARY
+      </p>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        ${items.map((item) => `
+          <tr>
+            <td style="padding: 12px 0; border-bottom: 1px solid #F5EFE7; font-family: Arial, sans-serif;">
+              <p style="margin: 0; font-size: 14px; color: #241816;">${item.product_name}</p>
+              <p style="margin: 3px 0 0 0; font-size: 12px; color: #79564D;">Size ${item.size} &nbsp; Qty ${item.quantity}</p>
+            </td>
+            <td align="right" style="padding: 12px 0; border-bottom: 1px solid #F5EFE7; font-family: Arial, sans-serif; font-size: 14px; color: #241816; white-space: nowrap; vertical-align: top;">
+              Rs. ${(item.unit_price * item.quantity).toLocaleString("en-PK")}
+            </td>
+          </tr>
+        `).join("")}
+        ${order.total ? `
+          <tr>
+            <td style="padding-top: 14px; font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: #241816;">Total</td>
+            <td align="right" style="padding-top: 14px; font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: #4A100E;">
+              Rs. ${order.total.toLocaleString("en-PK")}
+            </td>
+          </tr>
+        ` : ""}
+      </table>
+    `
+    : "";
+
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -257,7 +288,7 @@ export function orderStatusEmail(order, newStatus) {
               <p style="margin: 0 0 6px 0; font-size: 12px; letter-spacing: 1px; color: #98766A;">
                 ${order.customer_name.toUpperCase()}
               </p>
-              <p style="margin: 0 0 32px 0; font-size: 15px; color: #241816; line-height: 1.65;">
+              <p style="margin: 0 0 28px 0; font-size: 15px; color: #241816; line-height: 1.65;">
                 ${body}
               </p>
 
@@ -271,6 +302,8 @@ export function orderStatusEmail(order, newStatus) {
                   </td>
                 </tr>
               </table>
+
+              ${itemsHTML}
             </td>
           </tr>
 
