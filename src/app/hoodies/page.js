@@ -1,23 +1,6 @@
-
 import Link from "next/link";
 import BackButton from "@/components/BackButton";
-
-const products = [
-  {
-    id: "memories",
-    name: "Currency of Memories Hoodie",
-    price: "Rs. 2,899",
-    image: "/images/memories-front.png",
-    category: "HOODIE COLLECTION",
-  },
-  {
-    id: "grey-fleece",
-    name: "Grey Fleece Hoodie",
-    price: "Rs. 2,499",
-    image: "/images/grey-fleece-front.png",
-    category: "HOODIE COLLECTION",
-  },
-];
+import { HOODIES } from "@/lib/products";
 
 export default function HoodiesPage() {
   return (
@@ -25,13 +8,11 @@ export default function HoodiesPage() {
       <section className="mx-auto max-w-[1450px] px-6 py-12 md:px-12 lg:px-16">
 
         {/* BACK BUTTON */}
-
         <div className="mb-8">
           <BackButton href="/" />
         </div>
 
         {/* COLLECTION HEADING */}
-
         <div className="mb-12">
           <p className="mb-4 text-xs tracking-[0.3em] text-[#98766A]">
             VOID THEORY / COLLECTION
@@ -48,10 +29,9 @@ export default function HoodiesPage() {
         </div>
 
         {/* PRODUCT COUNT */}
-
         <div className="mb-8 flex items-center justify-between border-b border-[#DCCFC2] pb-4">
           <p className="text-xs tracking-widest">
-            {products.length} PRODUCTS
+            {HOODIES.length} PRODUCTS
           </p>
 
           <p className="text-xs tracking-widest">
@@ -60,10 +40,8 @@ export default function HoodiesPage() {
         </div>
 
         {/* PRODUCT GRID */}
-
         <div className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-
-          {products.map((product) => (
+          {HOODIES.map((product) => (
             <Link
               href={`/product/${product.id}`}
               key={product.id}
@@ -71,7 +49,7 @@ export default function HoodiesPage() {
             >
               <div className="relative aspect-[3/4] overflow-hidden bg-[#E9DED2]">
                 <img
-                  src={product.image}
+                  src={product.cardImage}
                   alt={product.name}
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -93,13 +71,13 @@ export default function HoodiesPage() {
                 </div>
 
                 <p className="whitespace-nowrap text-sm">
-                  {product.price}
+                  Rs. {product.price.toLocaleString("en-PK")}
                 </p>
               </div>
             </Link>
           ))}
-
         </div>
+
       </section>
     </main>
   );

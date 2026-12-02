@@ -1,36 +1,17 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { Search, X, ArrowUpDown } from "lucide-react";
+import { ALL_PRODUCTS } from "@/lib/products";
 
-const products = [
-  {
-    name: "Khuwaaish Graphic Tee",
-    price: 2490,
-    image: "/images/khuwaaish-product.jpeg",
-    slug: "khuwaaish",
-    category: "THE URDU SERIES",
-    keywords: ["t-shirt", "t-shirts", "shirt", "shirts", "tee", "tees", "urdu series", "khuwaaish"],
-  },
-  {
-    name: "Sabr Graphic Tee",
-    price: 2490,
-    image: "/images/sabr-product.jpeg",
-    slug: "sabr",
-    category: "THE URDU SERIES",
-    keywords: ["t-shirt", "t-shirts", "shirt", "shirts", "tee", "tees", "urdu series", "sabr"],
-  },
-];
-
-const popularSearches = ["T-shirts", "Khuwaaish", "Sabr", "Urdu Series"];
+const popularSearches = ["T-shirts", "Hoodies", "Khuwaaish", "Sabr", "Urdu Series"];
 
 export default function SearchPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("featured");
 
-  const filteredProducts = products
+  const filteredProducts = ALL_PRODUCTS
     .filter((product) => {
       const term = searchTerm.trim().toLowerCase();
 
@@ -39,15 +20,19 @@ export default function SearchPage() {
       const searchableText = [
         product.name,
         product.category,
+        product.collection,
+        product.color,
         ...product.keywords,
-      ].join(" ").toLowerCase();
+      ]
+        .join(" ")
+        .toLowerCase();
 
       return searchableText.includes(term);
     })
     .sort((a, b) => {
       if (sortBy === "low") return a.price - b.price;
       if (sortBy === "high") return b.price - a.price;
-      return 0;
+      return 0; // "featured" — preserve original order
     });
 
   return (
@@ -68,6 +53,7 @@ export default function SearchPage() {
           </p>
         </div>
 
+        {/* SEARCH INPUT */}
         <div className="flex max-w-4xl items-center gap-4 border-b border-[#4A100E] pb-5">
           <Search size={23} strokeWidth={1.5} />
 
@@ -78,6 +64,7 @@ export default function SearchPage() {
             placeholder="What are you looking for?"
             className="w-full bg-transparent text-base outline-none placeholder:text-[#A68B7F] md:text-lg"
             autoComplete="off"
+            autoFocus
           />
 
           {searchTerm && (
@@ -91,6 +78,7 @@ export default function SearchPage() {
           )}
         </div>
 
+        {/* POPULAR SEARCHES — only shown when input is empty */}
         {!searchTerm && (
           <div className="mt-8">
             <p className="mb-4 text-[10px] tracking-[0.2em] text-[#98766A]">
@@ -111,6 +99,7 @@ export default function SearchPage() {
           </div>
         )}
 
+        {/* RESULTS */}
         <section className="mt-16">
 
           <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
@@ -120,7 +109,8 @@ export default function SearchPage() {
                   Search results.
                 </h2>
                 <p className="mt-2 text-xs text-[#98766A]">
-                  {filteredProducts.length} products found
+                  {filteredProducts.length}{" "}
+                  {filteredProducts.length === 1 ? "product" : "products"} found
                 </p>
               </div>
             ) : (
@@ -131,7 +121,7 @@ export default function SearchPage() {
               </div>
             )}
 
-            {filteredProducts.length > 0 && (
+            {filteredProducts.length > 1 && (
               <div className="flex items-center gap-2">
                 <ArrowUpDown size={15} />
 
@@ -149,7 +139,7 @@ export default function SearchPage() {
           </div>
 
           {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
               {filteredProducts.map((product) => (
                 <Link
                   href={`/product/${product.slug}`}
@@ -158,7 +148,7 @@ export default function SearchPage() {
                 >
                   <div className="overflow-hidden bg-[#E9DED2]">
                     <img
-                      src={product.image}
+                      src={product.cardImage}
                       alt={product.name}
                       className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"
                     />
@@ -169,12 +159,12 @@ export default function SearchPage() {
                       {product.category}
                     </p>
 
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-sm font-medium">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="text-sm font-medium leading-snug">
                         {product.name}
                       </h3>
 
-                      <span className="text-sm">
+                      <span className="shrink-0 text-sm">
                         Rs. {product.price.toLocaleString("en-PK")}
                       </span>
                     </div>
@@ -189,7 +179,7 @@ export default function SearchPage() {
               </h3>
 
               <p className="mt-3 text-sm text-[#98766A]">
-                Try another search or explore our collection.
+                Try a different search term or explore our full collection.
               </p>
 
               <button

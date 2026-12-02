@@ -1,22 +1,8 @@
-
 import Link from "next/link";
+import { TSHIRTS, HOODIES } from "@/lib/products";
 
-
-const products = [
-  {
-    name: "Sabr Graphic Tee",
-    price: "Rs. 2,490",
-    image: "/images/sabr-model.png",
-    slug: "sabr",
-  },
-  {
-    name: "Currency of Memories Hoodie",
-    price: "Rs. 2,899",
-    image: "/images/memories-model-back.png",
-    slug: "memories",
-  },
-];
-
+// Show one featured t-shirt and one featured hoodie on the homepage.
+const featuredProducts = [TSHIRTS[0], HOODIES[0]];
 
 export default function Home() {
   return (
@@ -67,19 +53,19 @@ export default function Home() {
         </div>
 
         <div className="product-grid">
-          {products.map((product) => (
+          {featuredProducts.map((product) => (
             <Link
               href={`/product/${product.slug}`}
               className="product-card"
               key={product.slug}
             >
               <div className="product-image">
-                <img src={product.image} alt={product.name} />
+                <img src={product.cardImage} alt={product.name} />
               </div>
 
               <div className="product-info">
                 <h3>{product.name}</h3>
-                <p>{product.price}</p>
+                <p>Rs. {product.price.toLocaleString("en-PK")}</p>
               </div>
             </Link>
           ))}
@@ -130,8 +116,6 @@ export default function Home() {
               </h3>
 
               <div className="space-y-3 text-sm">
-
-                {/* WhatsApp */}
                 <a
                   href="https://wa.me/923322604333"
                   target="_blank"
@@ -141,7 +125,6 @@ export default function Home() {
                   03322604333
                 </a>
 
-                {/* Instagram */}
                 <a
                   href="https://www.instagram.com/shop.void.theory/"
                   target="_blank"
@@ -151,14 +134,12 @@ export default function Home() {
                   Instagram
                 </a>
 
-                {/* Email */}
                 <a
                   href="mailto:support@voidtheory.com"
                   className="block transition hover:opacity-60"
                 >
                   support@voidtheory.com
                 </a>
-
               </div>
             </div>
 
@@ -166,7 +147,6 @@ export default function Home() {
 
           {/* NOVA.CS Credit */}
           <div className="mt-12 border-t border-white/20 pt-8 text-center">
-
             <p className="mb-3 text-[10px] font-medium tracking-[0.3em] text-[#D9B99A]">
               WEBSITE DESIGNED & DEVELOPED BY
             </p>
@@ -181,7 +161,6 @@ export default function Home() {
             >
               contact-us@nova.cs
             </a>
-
           </div>
 
         </div>

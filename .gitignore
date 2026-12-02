@@ -30,6 +30,12 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# local dev scripts and logs (not for repo)
+*.log
+*.bat
+git-status.txt
+pkg-check.txt
+
 # env files (can opt-in for committing if needed)
 .env*
 
