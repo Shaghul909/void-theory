@@ -148,7 +148,7 @@ a {
 .section-heading {
   display: flex;
   justify-content: space-between;
-  align-items: end;
+  align-items: flex-end;
   margin-bottom: 35px;
   color: var(--burgundy);
 }

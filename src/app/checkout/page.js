@@ -25,7 +25,6 @@ export default function CheckoutPage() {
   // References for automatic scrolling to invalid fields
   const inputRefs = {
     name: useRef(null),
-    email: useRef(null),
     phone: useRef(null),
     address: useRef(null),
     city: useRef(null),
@@ -83,11 +82,8 @@ export default function CheckoutPage() {
       newErrors.name = "Please enter your full name.";
     }
 
-    if (!customer.email.trim()) {
-      newErrors.email = "Please enter your email address.";
-    } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)
-    ) {
+    // Email is optional — only validate format if something was entered
+    if (customer.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -237,16 +233,16 @@ export default function CheckoutPage() {
 
                 <div>
                   <label className="mb-2 block text-sm">
-                    Email address
+                    Email address{" "}
+                    <span className="text-[#79564D]">(Optional)</span>
                   </label>
 
                   <input
-                    ref={inputRefs.email}
                     type="email"
                     name="email"
                     value={customer.email}
                     onChange={updateCustomer}
-                    placeholder="Enter your email"
+                    placeholder="Enter your email (optional)"
                     className={inputClass(errors.email)}
                   />
 
