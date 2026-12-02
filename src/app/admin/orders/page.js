@@ -1,7 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import Link from "next/link";
-import OrdersTable from "./OrdersTable";
 
 export const dynamic = "force-dynamic";
 
