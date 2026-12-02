@@ -1,20 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Search, X, ArrowUpDown } from "lucide-react";
-import { ALL_PRODUCTS } from "@/lib/products";
+import { supabase } from "@/lib/supabase";
 
 const popularSearches = ["T-shirts", "Hoodies", "Khuwaaish", "Sabr", "Urdu Series"];
 
 export default function SearchPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("featured");
+  const [allProducts, setAllProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const filteredProducts = ALL_PRODUCTS
+  // Fetch all active products once on mount
+  useEffect(() => {
+    async function fetchProducts() {
+      const { data, error } = await supabase
+        .from("products")
+        .select("slug, name, price, category, collection, color, images")
+        .eq("is_active", true)
+        .order("created_at", { ascending: true });
+
+      if (!error && data) setAllProducts(data);
+      setLoading(false);
+    }
+
+    fetchProducts();
+  }, []);
+
+  const filteredProducts = allProducts
     .filter((product) => {
       const term = searchTerm.trim().toLowerCase();
-
       if (!term) return true;
 
       const searchableText = [
@@ -22,8 +39,8 @@ export default function SearchPage() {
         product.category,
         product.collection,
         product.color,
-        ...product.keywords,
       ]
+        .filter(Boolean)
         .join(" ")
         .toLowerCase();
 
@@ -32,7 +49,7 @@ export default function SearchPage() {
     .sort((a, b) => {
       if (sortBy === "low") return a.price - b.price;
       if (sortBy === "high") return b.price - a.price;
-      return 0; // "featured" — preserve original order
+      return 0;
     });
 
   return (
@@ -44,9 +61,7 @@ export default function SearchPage() {
             VOID THEORY / SEARCH
           </p>
 
-          <h1 className="font-serif text-5xl md:text-6xl">
-            Search.
-          </h1>
+          <h1 className="font-serif text-5xl md:text-6xl">Search.</h1>
 
           <p className="mt-3 text-sm text-[#79564D]">
             Find something that speaks to you.
@@ -78,7 +93,7 @@ export default function SearchPage() {
           )}
         </div>
 
-        {/* POPULAR SEARCHES — only shown when input is empty */}
+        {/* POPULAR SEARCHES */}
         {!searchTerm && (
           <div className="mt-8">
             <p className="mb-4 text-[10px] tracking-[0.2em] text-[#98766A]">
@@ -102,95 +117,101 @@ export default function SearchPage() {
         {/* RESULTS */}
         <section className="mt-16">
 
-          <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-            {searchTerm ? (
-              <div>
-                <h2 className="font-serif text-3xl">
-                  Search results.
-                </h2>
-                <p className="mt-2 text-xs text-[#98766A]">
-                  {filteredProducts.length}{" "}
-                  {filteredProducts.length === 1 ? "product" : "products"} found
-                </p>
-              </div>
-            ) : (
-              <div>
-                <p className="text-xs text-[#98766A]">
-                  {filteredProducts.length} products available
-                </p>
-              </div>
-            )}
-
-            {filteredProducts.length > 1 && (
-              <div className="flex items-center gap-2">
-                <ArrowUpDown size={15} />
-
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-transparent text-xs outline-none"
-                >
-                  <option value="featured">Featured</option>
-                  <option value="low">Price: Low to High</option>
-                  <option value="high">Price: High to Low</option>
-                </select>
-              </div>
-            )}
-          </div>
-
-          {filteredProducts.length > 0 ? (
+          {loading ? (
             <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
-              {filteredProducts.map((product) => (
-                <Link
-                  href={`/product/${product.slug}`}
-                  key={product.slug}
-                  className="group"
-                >
-                  <div className="overflow-hidden bg-[#E9DED2]">
-                    <img
-                      src={product.cardImage}
-                      alt={product.name}
-                      className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                  </div>
-
-                  <div className="mt-4">
-                    <p className="mb-2 text-[9px] tracking-[0.2em] text-[#98766A]">
-                      {product.category}
-                    </p>
-
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-sm font-medium leading-snug">
-                        {product.name}
-                      </h3>
-
-                      <span className="shrink-0 text-sm">
-                        Rs. {product.price.toLocaleString("en-PK")}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="animate-pulse">
+                  <div className="aspect-[4/5] w-full bg-[#E9DED2]" />
+                  <div className="mt-4 h-4 w-3/4 bg-[#E9DED2]" />
+                  <div className="mt-2 h-3 w-1/2 bg-[#E9DED2]" />
+                </div>
               ))}
             </div>
           ) : (
-            <div className="border-t border-[#D9B99A] py-20 text-center">
-              <h3 className="font-serif text-3xl">
-                No pieces found.
-              </h3>
+            <>
+              <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+                {searchTerm ? (
+                  <div>
+                    <h2 className="font-serif text-3xl">Search results.</h2>
+                    <p className="mt-2 text-xs text-[#98766A]">
+                      {filteredProducts.length}{" "}
+                      {filteredProducts.length === 1 ? "product" : "products"} found
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#98766A]">
+                    {filteredProducts.length} products available
+                  </p>
+                )}
 
-              <p className="mt-3 text-sm text-[#98766A]">
-                Try a different search term or explore our full collection.
-              </p>
+                {filteredProducts.length > 1 && (
+                  <div className="flex items-center gap-2">
+                    <ArrowUpDown size={15} />
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      className="bg-transparent text-xs outline-none"
+                    >
+                      <option value="featured">Featured</option>
+                      <option value="low">Price: Low to High</option>
+                      <option value="high">Price: High to Low</option>
+                    </select>
+                  </div>
+                )}
+              </div>
 
-              <button
-                onClick={() => setSearchTerm("")}
-                className="mt-7 bg-[#4A100E] px-8 py-4 text-xs tracking-widest text-white transition hover:bg-[#70251F]"
-              >
-                CLEAR SEARCH
-              </button>
-            </div>
+              {filteredProducts.length > 0 ? (
+                <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
+                  {filteredProducts.map((product) => (
+                    <Link
+                      href={`/product/${product.slug}`}
+                      key={product.slug}
+                      className="group"
+                    >
+                      <div className="overflow-hidden bg-[#E9DED2]">
+                        <img
+                          src={product.images[0]}
+                          alt={product.name}
+                          className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      </div>
+
+                      <div className="mt-4">
+                        <p className="mb-2 text-[9px] tracking-[0.2em] text-[#98766A]">
+                          {product.category}
+                        </p>
+
+                        <div className="flex items-start justify-between gap-3">
+                          <h3 className="text-sm font-medium leading-snug">
+                            {product.name}
+                          </h3>
+
+                          <span className="shrink-0 text-sm">
+                            Rs. {product.price.toLocaleString("en-PK")}
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <div className="border-t border-[#D9B99A] py-20 text-center">
+                  <h3 className="font-serif text-3xl">No pieces found.</h3>
+
+                  <p className="mt-3 text-sm text-[#98766A]">
+                    Try a different search term or explore our full collection.
+                  </p>
+
+                  <button
+                    onClick={() => setSearchTerm("")}
+                    className="mt-7 bg-[#4A100E] px-8 py-4 text-xs tracking-widest text-white transition hover:bg-[#70251F]"
+                  >
+                    CLEAR SEARCH
+                  </button>
+                </div>
+              )}
+            </>
           )}
-
         </section>
       </section>
     </main>
