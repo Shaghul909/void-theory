@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
 import {
-  LayoutDashboard,
   ShoppingBag,
   Package,
   BarChart3,
@@ -22,10 +20,7 @@ export default function AdminSidebar() {
   const router = useRouter();
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    // Clear auth cookies
-    document.cookie = "sb-access-token=; path=/; max-age=0";
-    document.cookie = "sb-refresh-token=; path=/; max-age=0";
+    await fetch("/api/admin/auth/logout", { method: "POST" });
     router.push("/admin/login");
   }
 
