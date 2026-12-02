@@ -66,15 +66,27 @@ export async function PATCH(request, { params }) {
     );
   }
 
-  // Fetch the full order so we can send the customer a notification email
+  // Fetch the full order + items so we can include them in the email
   const { data: order } = await supabaseAdmin
     .from("orders")
-    .select("order_number, customer_name, customer_email")
+    .select(`
+      order_number,
+      customer_name,
+      customer_email,
+      total,
+      subtotal,
+      shipping,
+      order_items (
+        product_name,
+        size,
+        quantity,
+        unit_price
+      )
+    `)
     .eq("id", id)
     .single();
 
   if (order) {
-    // Fire and forget — don't block the response
     sendOrderStatusUpdate(order, status).catch((err) =>
       console.error("Status email failed:", err)
     );
