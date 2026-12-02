@@ -1,10 +1,30 @@
 import Link from "next/link";
-import { TSHIRTS, HOODIES } from "@/lib/products";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
-// Show one featured t-shirt and one featured hoodie on the homepage.
-const featuredProducts = [TSHIRTS[0], HOODIES[0]];
+export const revalidate = 60;
 
-export default function Home() {
+// Fetch one t-shirt and one hoodie to feature on the homepage
+async function getFeaturedProducts() {
+  const { data, error } = await supabaseAdmin
+    .from("products")
+    .select("slug, name, price, collection, images")
+    .eq("is_active", true)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("Failed to fetch featured products:", error.message);
+    return [];
+  }
+
+  const tshirt = data.find((p) => p.collection === "t-shirts");
+  const hoodie = data.find((p) => p.collection === "hoodies");
+
+  return [tshirt, hoodie].filter(Boolean);
+}
+
+export default async function Home() {
+  const featuredProducts = await getFeaturedProducts();
+
   return (
     <main className="home-page">
 
@@ -60,7 +80,7 @@ export default function Home() {
               key={product.slug}
             >
               <div className="product-image">
-                <img src={product.cardImage} alt={product.name} />
+                <img src={product.images[0]} alt={product.name} />
               </div>
 
               <div className="product-info">
@@ -94,7 +114,6 @@ export default function Home() {
 
           <div className="grid grid-cols-1 gap-10 text-center md:grid-cols-2 md:text-left">
 
-            {/* Brand Information */}
             <div>
               <h2 className="text-2xl tracking-[0.15em]">
                 VOID THEORY
@@ -109,7 +128,6 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Customer Support */}
             <div className="md:justify-self-end">
               <h3 className="mb-5 text-xs font-semibold tracking-[0.25em]">
                 CUSTOMER SUPPORT

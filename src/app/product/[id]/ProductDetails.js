@@ -1,19 +1,17 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import BackButton from "@/components/BackButton";
 import Link from "next/link";
 import ProductReviews from "@/components/ProductReviews";
 import ProductRating from "@/components/ProductRating";
 import { X, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
-import { PRODUCTS } from "@/lib/products";
 
-export default function ProductDetails({ params }) {
-  const { id } = use(params);
-  const product = PRODUCTS[id];
+const SIZES = ["S", "M", "L", "XL"];
 
+export default function ProductDetails({ product, stockMap }) {
   const [selectedImage, setSelectedImage] = useState(0);
-  const [selectedSize, setSelectedSize] = useState("M");
+  const [selectedSize, setSelectedSize] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
 
@@ -23,31 +21,30 @@ export default function ProductDetails({ params }) {
   const [viewerCount, setViewerCount] = useState(12);
 
   const collectionPath =
-    product?.collection === "hoodies" ? "/hoodies" : "/t-shirts";
+    product.collection === "hoodies" ? "/hoodies" : "/t-shirts";
 
-  // Reset state when product changes (e.g. navigating between products)
+  // Auto-select the first size that has stock
   useEffect(() => {
-    setSelectedImage(0);
-    setSelectedSize("M");
+    const firstAvailable = SIZES.find(
+      (size) => (stockMap[size] ?? 0) > 0
+    );
+    setSelectedSize(firstAvailable || null);
     setQuantity(1);
     setMessage("");
-  }, [id]);
+    setSelectedImage(0);
+  }, [product.slug]);
+
+  // Max quantity for selected size
+  const maxQuantity = selectedSize ? (stockMap[selectedSize] ?? 0) : 0;
 
   // IMAGE ZOOM — keyboard controls
   useEffect(() => {
     if (!zoomOpen) return;
 
     function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        setZoomOpen(false);
-        setZoomLevel(1);
-      }
-      if (event.key === "+" || event.key === "=") {
-        setZoomLevel((level) => Math.min(level + 0.25, 3));
-      }
-      if (event.key === "-") {
-        setZoomLevel((level) => Math.max(level - 0.25, 1));
-      }
+      if (event.key === "Escape") { setZoomOpen(false); setZoomLevel(1); }
+      if (event.key === "+" || event.key === "=") setZoomLevel((l) => Math.min(l + 0.25, 3));
+      if (event.key === "-") setZoomLevel((l) => Math.max(l - 0.25, 1));
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -68,52 +65,34 @@ export default function ProductDetails({ params }) {
 
   // Simulated live viewer count
   useEffect(() => {
-    function randomCount() {
-      return Math.floor(Math.random() * 23) + 8;
-    }
-
+    function randomCount() { return Math.floor(Math.random() * 23) + 8; }
     setViewerCount(randomCount());
     const interval = setInterval(() => setViewerCount(randomCount()), 10000);
     return () => clearInterval(interval);
   }, []);
 
-  // Product not found
-  if (!product) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-[#F5EFE7] text-[#4A100E]">
-        <h1 className="mb-5 text-4xl">Product not found.</h1>
-        <Link href="/t-shirts" className="underline">
-          Back to collection
-        </Link>
-      </main>
-    );
-  }
-
-  function openZoom() {
-    setZoomLevel(1);
-    setZoomOpen(true);
-  }
-
-  function closeZoom() {
-    setZoomOpen(false);
-    setZoomLevel(1);
-  }
+  function openZoom() { setZoomLevel(1); setZoomOpen(true); }
+  function closeZoom() { setZoomOpen(false); setZoomLevel(1); }
 
   function addToCart() {
+    if (!selectedSize) {
+      setMessage("Please select a size.");
+      setTimeout(() => setMessage(""), 2500);
+      return;
+    }
+
     try {
-      const cart = JSON.parse(
-        localStorage.getItem("void-theory-cart") || "[]"
-      );
+      const cart = JSON.parse(localStorage.getItem("void-theory-cart") || "[]");
 
       const existing = cart.find(
-        (item) => item.id === id && item.size === selectedSize
+        (item) => item.id === product.slug && item.size === selectedSize
       );
 
       if (existing) {
         existing.quantity += quantity;
       } else {
         cart.push({
-          id,
+          id: product.slug,
           name: product.name,
           price: product.price,
           image: product.images[0],
@@ -139,23 +118,19 @@ export default function ProductDetails({ params }) {
         localStorage.getItem("void-theory-wishlist") || "[]"
       );
 
-      const alreadySaved = wishlist.find((item) => item.id === id);
+      const alreadySaved = wishlist.find((item) => item.id === product.slug);
 
       if (alreadySaved) {
         setMessage("Already in your wishlist");
       } else {
         wishlist.push({
-          id,
+          id: product.slug,
           name: product.name,
           price: product.price,
           image: product.images[0],
         });
 
-        localStorage.setItem(
-          "void-theory-wishlist",
-          JSON.stringify(wishlist)
-        );
-
+        localStorage.setItem("void-theory-wishlist", JSON.stringify(wishlist));
         setMessage("Added to your wishlist");
       }
 
@@ -166,11 +141,15 @@ export default function ProductDetails({ params }) {
     }
   }
 
-  // Color swatch per product
+  // Check if all sizes are sold out
+  const totalStock = SIZES.reduce((sum, size) => sum + (stockMap[size] ?? 0), 0);
+  const allSoldOut = totalStock === 0;
+
+  // Color swatch
   const colorSwatchClass =
-    id === "memories"
+    product.slug === "memories"
       ? "bg-[#164A35]"
-      : id === "grey-fleece"
+      : product.slug === "grey-fleece"
       ? "bg-gradient-to-br from-gray-400 to-black"
       : "bg-black";
 
@@ -198,7 +177,6 @@ export default function ProductDetails({ params }) {
 
           {/* ── PRODUCT GALLERY ── */}
           <section>
-            {/* Main image */}
             <div className="group relative aspect-[4/5] overflow-hidden bg-[#E9DED2]">
               <button
                 type="button"
@@ -266,7 +244,7 @@ export default function ProductDetails({ params }) {
               Rs. {product.price.toLocaleString("en-PK")}
             </p>
 
-            <ProductRating productId={id} />
+            <ProductRating productId={product.slug} />
 
             {/* Live viewer count */}
             <div className="mt-4 flex items-center gap-2 text-sm text-[#79564D]">
@@ -274,7 +252,6 @@ export default function ProductDetails({ params }) {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-600" />
               </span>
-
               <span>
                 <strong className="font-semibold text-[#4A100E]">
                   {viewerCount} people
@@ -291,10 +268,7 @@ export default function ProductDetails({ params }) {
                 <span>COLOR</span>
                 <span>{product.color}</span>
               </div>
-
-              <div
-                className={`h-8 w-8 rounded-full border border-[#98766A] ring-2 ring-[#F5EFE7] ring-offset-2 ring-offset-[#4A100E] ${colorSwatchClass}`}
-              />
+              <div className={`h-8 w-8 rounded-full border border-[#98766A] ring-2 ring-[#F5EFE7] ring-offset-2 ring-offset-[#4A100E] ${colorSwatchClass}`} />
             </div>
 
             {/* Size selection */}
@@ -314,56 +288,92 @@ export default function ProductDetails({ params }) {
               </div>
 
               <div className="flex gap-3">
-                {["S", "M", "L", "XL"].map((size) => (
-                  <button
-                    key={size}
-                    onClick={() => setSelectedSize(size)}
-                    aria-pressed={selectedSize === size}
-                    className={`h-14 w-14 border text-sm transition ${
-                      selectedSize === size
-                        ? "border-[#4A100E] bg-[#4A100E] text-[#F5EFE7]"
-                        : "border-[#DCCFC2] hover:border-[#4A100E]"
-                    }`}
-                  >
-                    {size}
-                  </button>
-                ))}
+                {SIZES.map((size) => {
+                  const qty = stockMap[size] ?? 0;
+                  const outOfStock = qty === 0;
+                  const isSelected = selectedSize === size;
+
+                  return (
+                    <button
+                      key={size}
+                      onClick={() => !outOfStock && setSelectedSize(size)}
+                      disabled={outOfStock}
+                      aria-pressed={isSelected}
+                      title={outOfStock ? "Out of stock" : `Size ${size}`}
+                      className={`relative h-14 w-14 border text-sm transition ${
+                        outOfStock
+                          ? "cursor-not-allowed border-[#DCCFC2] text-[#C4B5A8] opacity-50"
+                          : isSelected
+                          ? "border-[#4A100E] bg-[#4A100E] text-[#F5EFE7]"
+                          : "border-[#DCCFC2] hover:border-[#4A100E]"
+                      }`}
+                    >
+                      {size}
+                      {outOfStock && (
+                        <span className="absolute inset-0 flex items-center justify-center">
+                          <span className="absolute h-px w-10 rotate-45 bg-[#C4B5A8]" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
+
+              {selectedSize && (
+                <p className="mt-3 text-xs text-[#79564D]">
+                  {maxQuantity <= 3
+                    ? `Only ${maxQuantity} left in size ${selectedSize}`
+                    : `Size ${selectedSize} available`}
+                </p>
+              )}
             </div>
 
             {/* Quantity */}
-            <div className="mb-8">
-              <p className="mb-4 text-xs tracking-widest">QUANTITY</p>
+            {!allSoldOut && (
+              <div className="mb-8">
+                <p className="mb-4 text-xs tracking-widest">QUANTITY</p>
 
-              <div className="flex h-12 w-36 items-center justify-between border border-[#DCCFC2] px-4">
-                <button
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  aria-label="Decrease quantity"
-                  className="text-xl"
-                >
-                  −
-                </button>
+                <div className="flex h-12 w-36 items-center justify-between border border-[#DCCFC2] px-4">
+                  <button
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    aria-label="Decrease quantity"
+                    className="text-xl"
+                  >
+                    −
+                  </button>
 
-                <span>{quantity}</span>
+                  <span>{quantity}</span>
 
-                <button
-                  onClick={() => setQuantity(quantity + 1)}
-                  aria-label="Increase quantity"
-                  className="text-xl"
-                >
-                  +
-                </button>
+                  <button
+                    onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
+                    aria-label="Increase quantity"
+                    disabled={quantity >= maxQuantity}
+                    className="text-xl disabled:opacity-30"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Add to cart */}
-            <button
-              onClick={addToCart}
-              className="w-full bg-[#4A100E] py-5 text-xs tracking-[0.2em] text-white transition duration-300 hover:bg-[#67231E] active:scale-[0.98]"
-            >
-              ADD TO CART — Rs.{" "}
-              {(product.price * quantity).toLocaleString("en-PK")}
-            </button>
+            {allSoldOut ? (
+              <button
+                disabled
+                className="w-full cursor-not-allowed bg-[#DCCFC2] py-5 text-xs tracking-[0.2em] text-[#98766A]"
+              >
+                SOLD OUT
+              </button>
+            ) : (
+              <button
+                onClick={addToCart}
+                disabled={!selectedSize}
+                className="w-full bg-[#4A100E] py-5 text-xs tracking-[0.2em] text-white transition duration-300 hover:bg-[#67231E] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                ADD TO CART — Rs.{" "}
+                {(product.price * quantity).toLocaleString("en-PK")}
+              </button>
+            )}
 
             {/* Add to wishlist */}
             <button
@@ -393,12 +403,10 @@ export default function ProductDetails({ params }) {
 
             <div className="my-8 border-t border-[#DCCFC2]" />
 
-            {/* Product details accordion */}
             <details className="border-b border-[#DCCFC2] py-5">
               <summary className="cursor-pointer text-xs tracking-widest">
                 PRODUCT DETAILS
               </summary>
-
               <p className="mt-4 text-sm leading-7 text-[#79564D]">
                 {product.description}
               </p>
@@ -408,7 +416,6 @@ export default function ProductDetails({ params }) {
               <summary className="cursor-pointer text-xs tracking-widest">
                 DELIVERY & RETURNS
               </summary>
-
               <p className="mt-4 text-sm leading-7 text-[#79564D]">
                 Cash on Delivery available across Pakistan. Standard
                 delivery charges of Rs. 300 apply. Returns accepted
@@ -427,7 +434,6 @@ export default function ProductDetails({ params }) {
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 md:p-8"
           onClick={closeZoom}
         >
-          {/* Controls */}
           <div
             className="absolute right-4 top-4 z-10 flex items-center gap-2 md:right-8 md:top-8"
             onClick={(e) => e.stopPropagation()}
@@ -471,7 +477,6 @@ export default function ProductDetails({ params }) {
             </button>
           </div>
 
-          {/* Zoomed image */}
           <div
             className="flex h-full w-full items-center justify-center overflow-auto"
             onClick={(e) => e.stopPropagation()}
@@ -479,13 +484,8 @@ export default function ProductDetails({ params }) {
             <img
               src={product.images[selectedImage]}
               alt={`${product.name} — enlarged`}
-              onDoubleClick={() =>
-                setZoomLevel((l) => (l === 1 ? 2 : 1))
-              }
-              style={{
-                transform: `scale(${zoomLevel})`,
-                transition: "transform 300ms ease",
-              }}
+              onDoubleClick={() => setZoomLevel((l) => (l === 1 ? 2 : 1))}
+              style={{ transform: `scale(${zoomLevel})`, transition: "transform 300ms ease" }}
               className="max-h-[85vh] max-w-full cursor-zoom-in object-contain"
             />
           </div>
@@ -526,7 +526,7 @@ export default function ProductDetails({ params }) {
 
       {/* ── REVIEWS ── */}
       <div className="mx-auto max-w-[1450px] px-6 md:px-12 lg:px-16">
-        <ProductReviews productId={id} />
+        <ProductReviews productId={product.slug} />
       </div>
     </main>
   );
