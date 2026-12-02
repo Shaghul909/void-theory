@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { sendOrderStatusUpdate } from "@/lib/email";
 import { cookies } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
 
@@ -11,27 +12,27 @@ const VALID_STATUSES = [
   "Cancelled",
 ];
 
-async function getAuthenticatedUser(request) {
+async function getAuthenticatedUser() {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("sb-access-token")?.value;
-
   if (!accessToken) return null;
 
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    { global: { headers: { Authorization: `Bearer ${accessToken}` } }, auth: { autoRefreshToken: false, persistSession: false } }
+    {
+      global: { headers: { Authorization: `Bearer ${accessToken}` } },
+      auth: { autoRefreshToken: false, persistSession: false },
+    }
   );
 
   const { data: { user }, error } = await supabase.auth.getUser(accessToken);
   if (error || !user) return null;
-
   return user;
 }
 
 export async function PATCH(request, { params }) {
-  // Verify admin is authenticated
-  const user = await getAuthenticatedUser(request);
+  const user = await getAuthenticatedUser();
   if (!user) {
     return Response.json({ error: "Unauthorized." }, { status: 401 });
   }
@@ -51,6 +52,7 @@ export async function PATCH(request, { params }) {
     return Response.json({ error: "Invalid status value." }, { status: 400 });
   }
 
+  // Update the status
   const { error } = await supabaseAdmin
     .from("orders")
     .update({ status })
@@ -61,6 +63,20 @@ export async function PATCH(request, { params }) {
     return Response.json(
       { error: "Failed to update order status." },
       { status: 500 }
+    );
+  }
+
+  // Fetch the full order so we can send the customer a notification email
+  const { data: order } = await supabaseAdmin
+    .from("orders")
+    .select("order_number, customer_name, customer_email")
+    .eq("id", id)
+    .single();
+
+  if (order) {
+    // Fire and forget — don't block the response
+    sendOrderStatusUpdate(order, status).catch((err) =>
+      console.error("Status email failed:", err)
     );
   }
 
