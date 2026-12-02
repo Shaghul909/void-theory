@@ -169,3 +169,85 @@ CROSS JOIN (
   VALUES ('S'), ('M'), ('L'), ('XL')
 ) AS s(size)
 ON CONFLICT (product_id, size) DO NOTHING;
+
+-- ── NEWSLETTER SUBSCRIBERS ──────────────────────────────────
+-- Added Phase 6A. Stores emails for future marketing campaigns.
+CREATE TABLE IF NOT EXISTS subscribers (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email      TEXT UNIQUE NOT NULL,
+  source     TEXT DEFAULT 'footer',   -- where they signed up from
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE subscribers ENABLE ROW LEVEL SECURITY;
+
+-- Anyone can subscribe (INSERT only)
+CREATE POLICY "Anyone can subscribe"
+  ON subscribers FOR INSERT
+  WITH CHECK (TRUE);
+
+-- ── CUSTOMERS (optional accounts) ───────────────────────────
+-- Added Phase 6B. Links Supabase Auth user to their stored data.
+-- customer_id is the Supabase auth.users UUID.
+CREATE TABLE IF NOT EXISTS customers (
+  id         UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  full_name  TEXT,
+  phone      TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS saved_addresses (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  address     TEXT NOT NULL,
+  city        TEXT NOT NULL,
+  postal_code TEXT,
+  is_default  BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS wishlists (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  product_id  UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (customer_id, product_id)
+);
+
+-- Add optional customer_id to orders (NULL = guest order)
+ALTER TABLE orders
+  ADD COLUMN IF NOT EXISTS customer_id UUID REFERENCES customers(id) ON DELETE SET NULL;
+
+-- RLS for customer tables
+ALTER TABLE customers       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE saved_addresses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE wishlists       ENABLE ROW LEVEL SECURITY;
+
+-- Customers can only read and write their own data
+CREATE POLICY "Customers can read own profile"
+  ON customers FOR SELECT
+  USING (auth.uid() = id);
+
+CREATE POLICY "Customers can update own profile"
+  ON customers FOR UPDATE
+  USING (auth.uid() = id);
+
+CREATE POLICY "Customers can insert own profile"
+  ON customers FOR INSERT
+  WITH CHECK (auth.uid() = id);
+
+CREATE POLICY "Customers can read own addresses"
+  ON saved_addresses FOR SELECT
+  USING (auth.uid() = customer_id);
+
+CREATE POLICY "Customers can manage own addresses"
+  ON saved_addresses FOR ALL
+  USING (auth.uid() = customer_id);
+
+CREATE POLICY "Customers can read own wishlist"
+  ON wishlists FOR SELECT
+  USING (auth.uid() = customer_id);
+
+CREATE POLICY "Customers can manage own wishlist"
+  ON wishlists FOR ALL
+  USING (auth.uid() = customer_id);

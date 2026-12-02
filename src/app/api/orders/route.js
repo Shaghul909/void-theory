@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { sendOrderConfirmation } from "@/lib/email";
 
 const SHIPPING_CHARGE = 300;
 const VALID_SIZES = ["S", "M", "L", "XL"];
@@ -293,7 +294,30 @@ export async function POST(request) {
     }
   }
 
-  // ── 11. Return success ────────────────────────────────────
+  // ── 11. Send order confirmation email ────────────────────
+  // Non-blocking — if email fails, order is still successful
+  const orderForEmail = {
+    orderNumber,
+    customer: { name, email, phone, address, city, postalCode },
+    items: items.map((item) => ({
+      id: item.id,
+      name: dbProductMap[item.id].name,
+      price: dbProductMap[item.id].price,
+      size: item.size,
+      quantity: Number(item.quantity),
+    })),
+    subtotal,
+    shipping: SHIPPING_CHARGE,
+    total,
+    date: new Date().toISOString(),
+  };
+
+  // Fire and forget — don't await so it doesn't slow down the response
+  sendOrderConfirmation(orderForEmail).catch((err) =>
+    console.error("Email send failed:", err)
+  );
+
+  // ── 12. Return success ────────────────────────────────────
   return Response.json({
     success: true,
     order: {
