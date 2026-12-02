@@ -5,24 +5,31 @@ const VALID_SIZES = ["S", "M", "L", "XL"];
 
 /**
  * POST /api/orders
- *
- * Accepts a JSON body with:
- *   customer: { name, email?, phone, address, city, postalCode? }
- *   items: [{ id (product slug), name, price, size, quantity, image }]
- *
- * Server-side steps:
- *   1. Validate all required fields
- *   2. Validate phone number format
- *   3. For each cart item — verify product exists in DB, verify price matches, verify stock available
- *   4. Insert order row
- *   5. Insert order_items rows
- *   6. Decrement stock for each item
- *   7. Return { orderNumber, total, ... } for the confirmation screen
- *
- * All DB writes (order + items + stock) happen in sequence.
- * If any step fails, we return an error and no stock is decremented.
+ * ...
  */
 export async function POST(request) {
+  // Basic origin check — reject requests from unknown origins
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  const allowedOrigins = [
+    `http://localhost:3000`,
+    `http://localhost:3001`,
+    `http://localhost:3002`,
+    `http://localhost:3003`,
+    `http://localhost:3004`,
+    `https://voidtheory.com`,
+    `https://www.voidtheory.com`,
+  ];
+
+  // In production, enforce origin. In development, allow localhost.
+  if (
+    process.env.NODE_ENV === "production" &&
+    origin &&
+    !allowedOrigins.includes(origin)
+  ) {
+    return Response.json({ error: "Forbidden." }, { status: 403 });
+  }
+
   let body;
 
   // ── 1. Parse request body ──────────────────────────────────
