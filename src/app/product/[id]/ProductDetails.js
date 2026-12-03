@@ -15,10 +15,9 @@ export default function ProductDetails({ product, stockMap }) {
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
 
-  const [zoomOpen, setZoomOpen] = useState(false);
-  const [zoomLevel, setZoomLevel] = useState(1);
+  const [zoomOpen, setZoomOpen]       = useState(false);
+  const [zoomLevel, setZoomLevel]     = useState(1);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
-  const [viewerCount, setViewerCount] = useState(12);
 
   const collectionPath =
     product.collection === "hoodies" ? "/hoodies" : "/t-shirts";
@@ -62,14 +61,6 @@ export default function ProductDetails({ product, stockMap }) {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [sizeGuideOpen]);
-
-  // Simulated live viewer count
-  useEffect(() => {
-    function randomCount() { return Math.floor(Math.random() * 23) + 8; }
-    setViewerCount(randomCount());
-    const interval = setInterval(() => setViewerCount(randomCount()), 10000);
-    return () => clearInterval(interval);
-  }, []);
 
   function openZoom() { setZoomLevel(1); setZoomOpen(true); }
   function closeZoom() { setZoomOpen(false); setZoomLevel(1); }
@@ -247,19 +238,6 @@ export default function ProductDetails({ product, stockMap }) {
             <ProductRating productId={product.slug} />
 
             {/* Live viewer count */}
-            <div className="mt-4 flex items-center gap-2 text-sm text-[#79564D]">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-600" />
-              </span>
-              <span>
-                <strong className="font-semibold text-[#4A100E]">
-                  {viewerCount} people
-                </strong>{" "}
-                are viewing this product
-              </span>
-            </div>
-
             <div className="my-8 border-t border-[#DCCFC2]" />
 
             {/* Color */}
@@ -526,7 +504,7 @@ export default function ProductDetails({ product, stockMap }) {
 
       {/* ── REVIEWS ── */}
       <div className="mx-auto max-w-[1450px] px-6 md:px-12 lg:px-16">
-        <ProductReviews productId={product.slug} />
+        <ProductReviews productId={product.id} />
       </div>
     </main>
   );

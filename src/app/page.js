@@ -1,27 +1,11 @@
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import NewsletterForm from "@/components/NewsletterForm";
+import { ChevronRight } from "lucide-react";
+import InteractivePoetry from "@/components/InteractivePoetry";
+import WishlistButton from "@/components/WishlistButton";
 
 export const revalidate = 60;
-
-// Rotating Urdu couplets — displayed randomly on each page load
-const shers = [
-  {
-    urdu: "خواہشوں کا بوجھ اٹھائے چلتے رہے\nزندگی کا راز سمجھتے چلتے رہے",
-    translation: "Carrying the weight of desires, we walked on — understanding the secret of life as we went.",
-    poet: "VOID THEORY",
-  },
-  {
-    urdu: "صبر کا پھل میٹھا ہوتا ہے\nہر رات کے بعد صبح ہوتی ہے",
-    translation: "The fruit of patience is sweet. After every night comes the morning.",
-    poet: "VOID THEORY",
-  },
-  {
-    urdu: "یادوں کی کرنسی سے امیر ہیں ہم\nدل کے خزانے میں سب کچھ ہے",
-    translation: "We are rich with the currency of memories — everything lives in the treasure of the heart.",
-    poet: "VOID THEORY",
-  },
-];
 
 async function getFeaturedProducts() {
   const { data, error } = await supabaseAdmin
@@ -43,44 +27,56 @@ async function getFeaturedProducts() {
 export default async function Home() {
   const featuredProducts = await getFeaturedProducts();
 
-  // Pick a sher based on the current minute so it rotates but stays stable per render
-  const sher = shers[new Date().getMinutes() % shers.length];
-
   return (
     <main className="home-page">
 
-      {/* Hero Section */}
-      <section className="hero">
-        <div className="hero-image">
-          <img
-            src="/images/both-products-day.jpeg"
-            alt="VOID THEORY Urdu Series collection"
-          />
-        </div>
+      {/* HERO */}
+      <section className="hero-full">
+        <img
+          src="/images/home page photo.jpg"
+          alt="VOID THEORY — The Urdu Series"
+          className="hero-full-img"
+          loading="eager"
+          style={{ objectPosition: "60% center" }}
+        />
+        <div className="hero-full-overlay" />
 
-        <div className="hero-content">
-          <p className="eyebrow">
-            THE URDU SERIES · CHAPTER 01
-          </p>
+        <div className="hero-full-content">
+          <p className="hero-eyebrow">THE URDU SERIES · CHAPTER 01</p>
 
-          <h1>
-            Beyond
-            <br />
-            the <em>ordinary.</em>
+          <h1 className="hero-headline" style={{ color: "var(--cream)" }}>
+            Beyond<br />the <em style={{ color: "var(--gold)" }}>ordinary.</em>
           </h1>
 
-          <p className="hero-description">
-            Stories, culture and expression.
-            Discover clothing that carries meaning.
+          <p className="hero-desc" style={{ color: "rgba(251,248,243,0.75)" }}>
+            Stories, culture and expression. Discover clothing that carries meaning.
           </p>
 
-          <Link href="/t-shirts" className="primary-button">
-            EXPLORE THE COLLECTION →
-          </Link>
+          <span className="hero-urdu">وہ لباس پہنو جو تم ہو</span>
+
+          <div className="hero-cta-group">
+            <Link
+              href="/t-shirts"
+              className="btn-primary"
+              style={{ background: "var(--cream)", color: "var(--burgundy-dark)", borderColor: "var(--cream)" }}
+            >
+              <span>Explore Collection</span>
+              <ChevronRight size={14} />
+            </Link>
+            <Link href="/about" className="btn-ghost" style={{ color: "var(--cream)" }}>
+              Our Story
+            </Link>
+          </div>
+          <div className="hero-scroll-indicator" style={{ color: "rgba(251,248,243,0.45)" }}>
+            <span>SCROLL TO EXPLORE</span>
+            <span className="hero-scroll-line" style={{ background: "rgba(251,248,243,0.4)" }} />
+          </div>
         </div>
       </section>
 
-      {/* Scrolling marquee */}
+      {/* ═══════════════════════════════════════════════════════
+          MARQUEE
+      ═══════════════════════════════════════════════════════ */}
       <div className="marquee-wrapper" aria-hidden="true">
         <div className="marquee-track">
           {[...Array(2)].map((_, i) => (
@@ -95,22 +91,25 @@ export default async function Home() {
               <span className="marquee-item">·</span>
               <span className="marquee-item">CHAPTER 01</span>
               <span className="marquee-item">·</span>
-              <span className="marquee-item">خواہش · صبر · یادیں</span>
+              <span className="marquee-item urdu">خواہش · صبر · یادیں</span>
               <span className="marquee-item">·</span>
             </span>
           ))}
         </div>
       </div>
 
-      {/* Featured Collection */}
+      {/* ═══════════════════════════════════════════════════════
+          FEATURED COLLECTION
+      ═══════════════════════════════════════════════════════ */}
       <section className="collection" id="collection">
-        <div className="section-heading">
+        
+        <div className="section-heading-row">
           <div>
-            <p className="eyebrow">THE FIRST CHAPTER</p>
-            <h2>Featured pieces.</h2>
+            <p className="section-label">THE FIRST CHAPTER</p>
+            <h2 className="section-title">Featured pieces.</h2>
           </div>
 
-          <Link href="/t-shirts">
+          <Link href="/t-shirts" className="section-link">
             VIEW ALL T-SHIRTS →
           </Link>
         </div>
@@ -128,130 +127,218 @@ export default async function Home() {
                   src={product.images[0]}
                   alt={product.name}
                   className="img-front"
+                  loading="lazy"
                 />
-                {/* Back image — shown on hover */}
+                {/* Back image */}
                 {product.images[1] && (
                   <img
                     src={product.images[1]}
                     alt={`${product.name} back view`}
                     className="img-back"
+                    loading="lazy"
                   />
                 )}
+                <div className="product-card-cta">QUICK VIEW</div>
+                <WishlistButton product={product} />
               </div>
 
               <div className="product-info">
-                <h3>{product.name}</h3>
-                <p>Rs. {product.price.toLocaleString("en-PK")}</p>
+                <div>
+                  <p className="product-info-category">THE URDU SERIES</p>
+                  <h3 className="product-info-name">{product.name}</h3>
+                </div>
+                <p className="product-info-price">Rs. {product.price.toLocaleString("en-PK")}</p>
               </div>
             </Link>
           ))}
         </div>
+
       </section>
 
-      {/* Urdu Poetry Section */}
-      <section className="urdu-poetry-section">
-        <p className="eyebrow" style={{ color: "#98766A", marginBottom: "32px" }}>
-          THE WORDS BEHIND THE WEAR
-        </p>
+      {/* ═══════════════════════════════════════════════════════
+          INTERACTIVE URDU POETRY SECTION
+      ═══════════════════════════════════════════════════════ */}
+      <InteractivePoetry />
 
-        <p className="urdu-line">{sher.urdu}</p>
-        <p className="urdu-translation">{sher.translation}</p>
-        <p className="urdu-credit">{sher.poet}</p>
-      </section>
-
-      {/* Campaign Section */}
+      {/* ═══════════════════════════════════════════════════════
+          CAMPAIGN SECTION
+      ═══════════════════════════════════════════════════════ */}
       <section className="campaign">
-        <img
-          src="/images/campaign-gallery.jpeg"
-          alt="VOID THEORY campaign photography"
-        />
+        
+        <div className="campaign-image-wrap">
+          <img
+            src="/images/both-products-night.jpeg"
+            alt="VOID THEORY campaign photography"
+            loading="lazy"
+          />
+        </div>
 
         <div className="campaign-text">
-          <p className="eyebrow">MORE THAN CLOTHING</p>
-          <h2>Wear your story.</h2>
-          <Link href="/about" className="text-link">
-            DISCOVER OUR STORY →
+          <p className="section-label">MORE THAN CLOTHING</p>
+          
+          <h2 className="campaign-title">
+            Wear your<br />story.
+          </h2>
+
+          <p className="campaign-desc">
+            Every thread tells a tale. Every design carries meaning. Discover the philosophy behind our collections.
+          </p>
+
+          <span className="campaign-urdu">
+            کپڑے نہیں، کہانیاں پہنو
+          </span>
+
+          <Link href="/about" className="btn-cream">
+            <span>Discover Our Story</span>
+            <ChevronRight size={14} />
           </Link>
         </div>
+
       </section>
 
-      {/* Newsletter */}
+      {/* ═══════════════════════════════════════════════════════
+          NEWSLETTER
+      ═══════════════════════════════════════════════════════ */}
       <div className="newsletter-strip">
-        <h2>GET NOTIFIED BEFORE THE REST.</h2>
-        <p>New drops, restocks and exclusive offers — straight to your inbox.</p>
+        
+        <p className="newsletter-label">JOIN OUR COMMUNITY</p>
+
+        <h2>Stay ahead of the curve.</h2>
+
+        <p>
+          New drops, restocks, exclusive offers and cultural insights delivered straight to your inbox.
+        </p>
+
         <NewsletterForm />
+
+        <p className="newsletter-privacy">
+          We respect your privacy. Unsubscribe anytime.
+        </p>
+
       </div>
 
-      {/* Footer */}
+      {/* FOOTER */}
       <footer className="footer">
-        <div className="mx-auto max-w-[1450px] px-6 py-12 md:px-12 lg:px-16">
+        <div style={{ maxWidth: "1450px", margin: "0 auto", padding: "72px 6% 0" }}>
 
-          <div className="grid grid-cols-1 gap-10 text-center md:grid-cols-3 md:text-left">
+          {/* Main grid */}
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "1.4fr 1fr 1fr 1.2fr",
+            gap: "48px",
+            paddingBottom: "56px",
+            borderBottom: "1px solid rgba(255,255,255,0.08)",
+          }} className="footer-grid">
 
             {/* Brand */}
             <div>
-              <h2 className="text-2xl tracking-[0.15em]">VOID THEORY</h2>
-              <p className="mt-3 text-xs tracking-[0.2em]">BEYOND THE ORDINARY.</p>
-              <p className="mt-2 text-[10px] tracking-[0.2em] opacity-70">MADE IN PAKISTAN · EST. 2026</p>
+              <img
+                src="/logo.jpg"
+                alt="VOID THEORY"
+                style={{
+                  width: "110px",
+                  height: "110px",
+                  objectFit: "cover",
+                  borderRadius: "4px",
+                  marginBottom: "18px",
+                  opacity: 0.9,
+                }}
+              />
+              <p style={{ fontSize: "9px", letterSpacing: "0.22em", color: "var(--gold)", marginBottom: "6px" }}>
+                BEYOND THE ORDINARY
+              </p>
+              <p style={{ fontSize: "9px", letterSpacing: "0.16em", opacity: 0.3, marginBottom: "24px" }}>
+                MADE IN PAKISTAN · EST. 2026
+              </p>
+              <p style={{
+                fontFamily: "'Noto Nastaliq Urdu', serif",
+                direction: "rtl",
+                fontSize: "14px",
+                color: "var(--gold)",
+                opacity: 0.7,
+                lineHeight: 2,
+              }}>
+                وہ لباس پہنو جو تم ہو
+              </p>
             </div>
 
-            {/* Quick Links */}
+            {/* Shop */}
             <div>
-              <h3 className="mb-5 text-xs font-semibold tracking-[0.25em]">SHOP</h3>
-              <div className="space-y-3 text-sm">
-                <Link href="/t-shirts" className="block transition hover:opacity-60">T-Shirts</Link>
-                <Link href="/hoodies" className="block transition hover:opacity-60">Hoodies</Link>
-                <Link href="/about" className="block transition hover:opacity-60">About Us</Link>
-                <Link href="/track-order" className="block transition hover:opacity-60">Track Order</Link>
-                <Link href="/contact" className="block transition hover:opacity-60">Contact</Link>
+              <p style={{ fontSize: "9px", letterSpacing: "0.26em", fontWeight: 600, marginBottom: "22px", opacity: 0.45 }}>
+                SHOP
+              </p>
+              <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                {[
+                  ["/t-shirts", "T-Shirts"],
+                  ["/hoodies", "Hoodies"],
+                  ["/about", "Our Story"],
+                  ["/track-order", "Track Order"],
+                  ["/contact", "Contact"],
+                  ["/returns-and-refunds", "Returns & Refunds"],
+                  ["/privacy-policy", "Privacy Policy"],
+                ].map(([href, label]) => (
+                  <Link key={href} href={href} className="footer-link">{label}</Link>
+                ))}
               </div>
             </div>
 
-            {/* Customer Support */}
-            <div className="md:justify-self-end">
-              <h3 className="mb-5 text-xs font-semibold tracking-[0.25em]">SUPPORT</h3>
-              <div className="space-y-3 text-sm">
-                <a
-                  href="https://wa.me/923322604333"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block transition hover:opacity-60"
-                >
-                  WhatsApp: 03322604333
+            {/* Contact */}
+            <div>
+              <p style={{ fontSize: "9px", letterSpacing: "0.26em", fontWeight: 600, marginBottom: "22px", opacity: 0.45 }}>
+                CONTACT
+              </p>
+              <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                <a href="tel:03322604333" className="footer-link">+92 332 2604333</a>
+                <a href="mailto:support@shopvoidtheory.com" className="footer-link">support@shopvoidtheory.com</a>
+                <a href="https://wa.me/923322604333" target="_blank" rel="noopener noreferrer" className="footer-link">
+                  WhatsApp
                 </a>
-                <a
-                  href="https://www.instagram.com/shop.void.theory/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block transition hover:opacity-60"
-                >
+                <a href="https://www.instagram.com/shop.void.theory/" target="_blank" rel="noopener noreferrer" className="footer-link">
                   Instagram
                 </a>
-                <a
-                  href="mailto:support@shopvoidtheory.com"
-                  className="block transition hover:opacity-60"
-                >
-                  support@shopvoidtheory.com
-                </a>
               </div>
+            </div>
+
+            {/* NOVA.CS */}
+            <div style={{
+              borderLeft: "1px solid rgba(255,255,255,0.08)",
+              paddingLeft: "40px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              gap: "8px",
+            }}>
+              <p style={{ fontSize: "9px", letterSpacing: "0.22em", opacity: 0.4, marginBottom: "6px" }}>
+                WEBSITE BY
+              </p>
+              <p style={{ fontSize: "26px", fontWeight: 700, letterSpacing: "0.14em", lineHeight: 1 }}>
+                NOVA<span style={{ color: "var(--gold)" }}>.CS</span>
+              </p>
+              <a href="mailto:contact-us@nova.cs" className="footer-link" style={{ marginTop: "8px" }}>
+                contact-us@nova.cs
+              </a>
+              <a href="https://nova.cs" target="_blank" rel="noopener noreferrer" className="footer-link">
+                nova.cs
+              </a>
             </div>
 
           </div>
 
-          {/* NOVA.CS Credit */}
-          <div className="mt-12 border-t border-white/20 pt-8 text-center">
-            <p className="mb-3 text-[10px] font-medium tracking-[0.3em] text-[#D9B99A]">
-              WEBSITE DESIGNED & DEVELOPED BY
+          {/* Bottom bar */}
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "20px 0 24px",
+            flexWrap: "wrap",
+            gap: "10px",
+          }}>
+            <p style={{ fontSize: "10px", letterSpacing: "0.14em", opacity: 0.25 }}>
+              © 2026 VOID THEORY. ALL RIGHTS RESERVED.
             </p>
-            <p className="text-3xl font-semibold tracking-[0.2em] text-[#F5EFE7] md:text-4xl">
-              NOVA<span className="text-[#F5EFE7]">.CS</span>
+            <p style={{ fontSize: "10px", letterSpacing: "0.12em", opacity: 0.25 }}>
+              KARACHI, PAKISTAN
             </p>
-            <a
-              href="mailto:contact-us@nova.cs"
-              className="mt-4 inline-block text-sm tracking-wide text-[#D9B99A] transition hover:text-white"
-            >
-              contact-us@nova.cs
-            </a>
           </div>
 
         </div>

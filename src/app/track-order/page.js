@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Search, Loader2 } from "lucide-react";
 
+export const metadata = { robots: "noindex" };
+
 const STATUS_STEPS = ["Pending", "Confirmed", "Processing", "Shipped", "Delivered"];
 
 const STATUS_LABELS = {
@@ -16,9 +18,9 @@ const STATUS_LABELS = {
 
 export default function TrackOrderPage() {
   const [orderNumber, setOrderNumber] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState("");
+  const [loading, setLoading]         = useState(false);
+  const [result, setResult]           = useState(null);
+  const [error, setError]             = useState("");
 
   async function handleSearch(e) {
     e.preventDefault();
@@ -29,7 +31,7 @@ export default function TrackOrderPage() {
     setError("");
     setResult(null);
 
-    const res = await fetch(`/api/track-order?order=${encodeURIComponent(trimmed)}`);
+    const res  = await fetch(`/api/track-order?order=${encodeURIComponent(trimmed)}`);
     const data = await res.json();
 
     setLoading(false);
@@ -45,101 +47,105 @@ export default function TrackOrderPage() {
   const stepIndex = result ? STATUS_STEPS.indexOf(result.status) : -1;
 
   return (
-    <main className="min-h-screen bg-[#F5EFE7] text-[#4A100E]">
-      <section className="mx-auto max-w-2xl px-6 py-20 md:px-12">
+    <main style={{ minHeight: "100vh", background: "var(--cream)", color: "var(--burgundy-dark)" }}>
+      <section style={{ maxWidth: "680px", margin: "0 auto", padding: "80px 6%" }}>
 
-        <p className="mb-3 text-xs tracking-[0.3em] text-[#98766A]">YOUR ORDER</p>
-        <h1 className="mb-3 text-5xl" style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 400 }}>
+        <p style={{ fontSize: "9px", letterSpacing: "0.3em", color: "#98766A", marginBottom: "12px" }}>YOUR ORDER</p>
+        <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(40px, 6vw, 64px)", fontWeight: 400, lineHeight: 1.05, marginBottom: "12px" }}>
           Track order.
         </h1>
-        <p className="mb-10 text-sm text-[#79564D]">
+        <p style={{ fontSize: "14px", color: "#79564D", lineHeight: 1.8, marginBottom: "40px" }}>
           Enter your order number to see the current status.
         </p>
 
         {/* Search form */}
-        <form onSubmit={handleSearch} className="flex gap-0">
+        <form onSubmit={handleSearch} style={{ display: "flex", marginBottom: "16px" }}>
           <input
             type="text"
             value={orderNumber}
             onChange={(e) => { setOrderNumber(e.target.value); setError(""); }}
             placeholder="VT-12345678"
-            className="h-[54px] flex-1 border border-[#D9B99A] border-r-0 bg-transparent px-5 text-sm outline-none focus:border-[#4A100E] transition font-mono tracking-widest"
+            style={{
+              flex: 1, height: "52px", border: "1px solid var(--beige)",
+              borderRight: "none", background: "white", padding: "0 20px",
+              fontSize: "14px", fontFamily: "monospace", letterSpacing: "0.1em",
+              color: "var(--burgundy-dark)", outline: "none",
+            }}
           />
           <button
             type="submit"
             disabled={loading}
-            className="flex h-[54px] items-center gap-2 bg-[#4A100E] px-6 text-xs tracking-widest text-white transition hover:bg-[#67231E] disabled:opacity-50"
+            style={{
+              height: "52px", padding: "0 24px", background: "var(--burgundy-dark)",
+              color: "var(--cream)", border: "none", fontSize: "10px",
+              letterSpacing: "0.18em", fontWeight: 600, cursor: "pointer",
+              display: "flex", alignItems: "center", gap: "8px",
+              fontFamily: "'Space Grotesk', sans-serif", opacity: loading ? 0.6 : 1,
+            }}
           >
-            {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+            {loading ? <Loader2 size={15} className="animate-spin" /> : <Search size={15} />}
             TRACK
           </button>
         </form>
 
-        {/* Error */}
         {error && (
-          <p className="mt-4 text-sm text-red-600">{error}</p>
+          <p style={{ fontSize: "13px", color: "#b91c1c", marginBottom: "24px" }} role="alert">{error}</p>
         )}
 
         {/* Result */}
         {result && (
-          <div className="mt-10">
+          <div style={{ marginTop: "40px" }}>
 
-            {/* Order meta */}
-            <div className="mb-8 rounded-xl border border-[#D9B99A] bg-white p-6">
-              <div className="flex items-start justify-between gap-4">
+            {/* Order summary card */}
+            <div style={{ border: "1px solid var(--beige-light)", background: "white", padding: "24px", marginBottom: "24px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px" }}>
                 <div>
-                  <p className="font-mono text-lg font-bold text-[#4A100E]">
+                  <p style={{ fontFamily: "monospace", fontSize: "16px", fontWeight: 700, margin: "0 0 4px" }}>
                     {result.order_number}
                   </p>
-                  <p className="mt-1 text-xs text-[#98766A]">
-                    {new Date(result.created_at).toLocaleDateString("en-PK", {
-                      day: "numeric", month: "long", year: "numeric",
-                    })}
+                  <p style={{ fontSize: "12px", color: "#98766A", margin: 0 }}>
+                    {new Date(result.created_at).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" })}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm font-semibold">
+                <div style={{ textAlign: "right" }}>
+                  <p style={{ fontSize: "14px", fontWeight: 600, margin: "0 0 4px" }}>
                     Rs. {result.total.toLocaleString("en-PK")}
                   </p>
-                  <p className="mt-1 text-xs text-[#79564D]">Cash on Delivery</p>
+                  <p style={{ fontSize: "11px", color: "#79564D", margin: 0 }}>Cash on Delivery</p>
                 </div>
               </div>
 
-              {/* Status message */}
-              <div className="mt-5 border-t border-[#EDE2D6] pt-5">
-                <p className="text-xs tracking-widest text-[#98766A]">STATUS</p>
-                <p className="mt-2 text-base font-semibold text-[#4A100E]">
-                  {result.status}
-                </p>
-                <p className="mt-1 text-sm text-[#79564D]">
-                  {STATUS_LABELS[result.status]}
-                </p>
+              <div style={{ marginTop: "20px", paddingTop: "20px", borderTop: "1px solid var(--beige-light)" }}>
+                <p style={{ fontSize: "9px", letterSpacing: "0.22em", color: "#98766A", marginBottom: "8px" }}>STATUS</p>
+                <p style={{ fontSize: "16px", fontWeight: 600, margin: "0 0 6px" }}>{result.status}</p>
+                <p style={{ fontSize: "13px", color: "#79564D", margin: 0 }}>{STATUS_LABELS[result.status]}</p>
               </div>
             </div>
 
-            {/* Progress bar — only for non-cancelled */}
+            {/* Progress bar */}
             {result.status !== "Cancelled" && stepIndex >= 0 && (
-              <div className="mb-8">
-                <div className="relative flex items-center justify-between">
-                  {/* Line */}
-                  <div className="absolute left-0 right-0 top-3 h-px bg-[#D9B99A]" />
-                  <div
-                    className="absolute left-0 top-3 h-px bg-[#4A100E] transition-all duration-500"
-                    style={{ width: `${(stepIndex / (STATUS_STEPS.length - 1)) * 100}%` }}
-                  />
-
+              <div style={{ marginBottom: "24px" }}>
+                <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ position: "absolute", left: 0, right: 0, top: "12px", height: "1px", background: "var(--beige)" }} />
+                  <div style={{
+                    position: "absolute", left: 0, top: "12px", height: "1px",
+                    background: "var(--burgundy-dark)", transition: "width 0.5s ease",
+                    width: `${(stepIndex / (STATUS_STEPS.length - 1)) * 100}%`,
+                  }} />
                   {STATUS_STEPS.map((step, i) => (
-                    <div key={step} className="relative flex flex-col items-center gap-2">
-                      <div
-                        className={`h-6 w-6 rounded-full border-2 transition-colors ${
-                          i <= stepIndex
-                            ? "border-[#4A100E] bg-[#4A100E]"
-                            : "border-[#D9B99A] bg-[#F5EFE7]"
-                        }`}
-                      />
-                      <p className={`text-[9px] tracking-wider ${
-                        i <= stepIndex ? "text-[#4A100E] font-semibold" : "text-[#98766A]"
-                      }`}>
+                    <div key={step} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", position: "relative" }}>
+                      <div style={{
+                        width: "24px", height: "24px", borderRadius: "50%",
+                        border: `2px solid ${i <= stepIndex ? "var(--burgundy-dark)" : "var(--beige)"}`,
+                        background: i <= stepIndex ? "var(--burgundy-dark)" : "var(--cream)",
+                        transition: "all 0.3s",
+                      }} />
+                      <p style={{
+                        fontSize: "8px", letterSpacing: "0.1em",
+                        color: i <= stepIndex ? "var(--burgundy-dark)" : "#98766A",
+                        fontWeight: i <= stepIndex ? 600 : 400,
+                        whiteSpace: "nowrap",
+                      }}>
                         {step.toUpperCase()}
                       </p>
                     </div>
@@ -150,18 +156,18 @@ export default function TrackOrderPage() {
 
             {/* Items */}
             {result.order_items?.length > 0 && (
-              <div className="rounded-xl border border-[#D9B99A] bg-white p-6">
-                <p className="mb-4 text-xs tracking-[0.3em] text-[#98766A]">ITEMS</p>
-                <div className="space-y-3">
+              <div style={{ border: "1px solid var(--beige-light)", background: "white", padding: "24px" }}>
+                <p style={{ fontSize: "9px", letterSpacing: "0.26em", color: "#98766A", marginBottom: "16px" }}>ITEMS</p>
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                   {result.order_items.map((item, i) => (
-                    <div key={i} className="flex justify-between text-sm">
+                    <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
                       <span>
                         {item.product_name}
-                        <span className="ml-2 text-xs text-[#98766A]">
+                        <span style={{ marginLeft: "8px", fontSize: "11px", color: "#98766A" }}>
                           Size {item.size} · Qty {item.quantity}
                         </span>
                       </span>
-                      <span className="font-medium">
+                      <span style={{ fontWeight: 600 }}>
                         Rs. {(item.unit_price * item.quantity).toLocaleString("en-PK")}
                       </span>
                     </div>

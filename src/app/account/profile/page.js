@@ -20,16 +20,9 @@ export default function EditProfilePage() {
     if (authLoading) return;
     if (!user) { router.push("/account/login"); return; }
 
-    supabase
-      .from("customers")
-      .select("full_name, phone")
-      .eq("id", user.id)
-      .single()
+    supabase.from("customers").select("full_name, phone").eq("id", user.id).single()
       .then(({ data }) => {
-        if (data) {
-          setFullName(data.full_name || "");
-          setPhone(data.phone || "");
-        }
+        if (data) { setFullName(data.full_name || ""); setPhone(data.phone || ""); }
       });
   }, [user, authLoading, router]);
 
@@ -38,87 +31,100 @@ export default function EditProfilePage() {
     setSaving(true);
     setMessage({ type: "", text: "" });
 
-    const { error } = await supabase
-      .from("customers")
+    const { error } = await supabase.from("customers")
       .upsert({ id: user.id, full_name: fullName.trim(), phone: phone.trim() });
 
     setSaving(false);
-
-    if (error) {
-      setMessage({ type: "error", text: "Failed to save. Please try again." });
-    } else {
-      setMessage({ type: "success", text: "Profile saved." });
-    }
+    setMessage(error
+      ? { type: "error", text: "Failed to save. Please try again." }
+      : { type: "success", text: "Profile saved." }
+    );
   }
 
-  if (authLoading) return <div className="min-h-screen bg-[#F5EFE7]" />;
+  if (authLoading) return <div style={{ minHeight: "100vh", background: "var(--cream)" }} />;
+
+  const inputStyle = {
+    width: "100%", height: "52px", border: "1px solid var(--beige)", borderRadius: "2px",
+    background: "white", padding: "0 16px", fontSize: "14px", color: "var(--ink)",
+    outline: "none", fontFamily: "'Space Grotesk', sans-serif", boxSizing: "border-box",
+    transition: "border-color 0.2s",
+  };
+
+  const labelStyle = {
+    display: "block", fontSize: "9px", letterSpacing: "0.22em",
+    color: "#79564D", marginBottom: "8px", fontWeight: 600,
+  };
 
   return (
-    <main className="min-h-screen bg-[#F5EFE7] text-[#4A100E]">
-      <div className="mx-auto max-w-md px-6 py-16">
+    <main style={{ minHeight: "100vh", background: "var(--cream)", color: "var(--burgundy-dark)" }}>
+      <div style={{ maxWidth: "420px", margin: "0 auto", padding: "60px 24px 80px" }}>
 
-        <div className="mb-8 flex items-center gap-3">
-          <Link href="/account" className="text-xs text-[#98766A] hover:text-[#4A100E]">
-            ← Account
-          </Link>
-        </div>
+        <Link href="/account" style={{ fontSize: "9px", letterSpacing: "0.22em", color: "#98766A", display: "inline-block", marginBottom: "36px" }}>
+          ← BACK TO ACCOUNT
+        </Link>
 
-        <p className="mb-2 text-xs tracking-[0.3em] text-[#98766A]">YOUR ACCOUNT</p>
-        <h1 className="mb-10 text-4xl">Edit profile.</h1>
+        <p style={{ fontSize: "9px", letterSpacing: "0.3em", color: "#98766A", marginBottom: "10px" }}>YOUR ACCOUNT</p>
+        <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(36px, 6vw, 52px)", fontWeight: 400, margin: "0 0 40px", lineHeight: 1.05 }}>
+          Edit profile.
+        </h1>
 
-        <form onSubmit={handleSave} className="space-y-5">
+        <form onSubmit={handleSave} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+
           <div>
-            <label className="mb-2 block text-xs tracking-widest text-[#79564D]">FULL NAME</label>
+            <label style={labelStyle}>FULL NAME</label>
             <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              autoComplete="name"
-              className="w-full h-[54px] border border-[#D9B99A] bg-transparent rounded-xl px-4 text-sm outline-none focus:border-[#4A100E] transition"
+              type="text" value={fullName} onChange={(e) => setFullName(e.target.value)}
+              autoComplete="name" style={inputStyle}
+              onFocus={e => e.target.style.borderColor = "var(--burgundy-dark)"}
+              onBlur={e => e.target.style.borderColor = "var(--beige)"}
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-xs tracking-widest text-[#79564D]">EMAIL</label>
+            <label style={labelStyle}>EMAIL</label>
             <input
-              type="email"
-              value={user?.email || ""}
-              readOnly
-              className="w-full h-[54px] border border-[#D9B99A] bg-transparent rounded-xl px-4 text-sm text-[#98766A] outline-none"
+              type="email" value={user?.email || ""} readOnly
+              style={{ ...inputStyle, background: "var(--warm-cream)", color: "#98766A", cursor: "default" }}
+              aria-readonly="true"
             />
+            <p style={{ fontSize: "11px", color: "#98766A", marginTop: "5px" }}>Email cannot be changed.</p>
           </div>
 
           <div>
-            <label className="mb-2 block text-xs tracking-widest text-[#79564D]">PHONE NUMBER</label>
+            <label style={labelStyle}>PHONE NUMBER</label>
             <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="03XX XXXXXXX"
-              autoComplete="tel"
-              className="w-full h-[54px] border border-[#D9B99A] bg-transparent rounded-xl px-4 text-sm outline-none focus:border-[#4A100E] transition"
+              type="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
+              placeholder="03XX XXXXXXX" autoComplete="tel" style={inputStyle}
+              onFocus={e => e.target.style.borderColor = "var(--burgundy-dark)"}
+              onBlur={e => e.target.style.borderColor = "var(--beige)"}
             />
           </div>
 
           {message.text && (
-            <div className={`rounded-lg border px-4 py-3 text-sm ${
-              message.type === "error"
-                ? "border-red-300 bg-red-50 text-red-700"
-                : "border-[#D9B99A] bg-[#EDE2D6] text-[#4A100E]"
-            }`}>
+            <div style={{
+              padding: "14px 16px", fontSize: "13px",
+              border: `1px solid ${message.type === "error" ? "#f5c6cb" : "var(--beige)"}`,
+              background: message.type === "error" ? "#fdf0f1" : "var(--warm-cream)",
+              color: message.type === "error" ? "#721c24" : "var(--burgundy-dark)",
+            }} role={message.type === "error" ? "alert" : "status"}>
               {message.text}
             </div>
           )}
 
           <button
-            type="submit"
-            disabled={saving}
-            className="flex w-full items-center justify-center gap-2 bg-[#4A100E] py-4 text-xs tracking-widest text-white transition hover:bg-[#67231E] disabled:opacity-50"
+            type="submit" disabled={saving}
+            style={{
+              height: "52px", background: "var(--burgundy-dark)", color: "var(--cream)", border: "none",
+              fontSize: "10px", letterSpacing: "0.2em", fontWeight: 600, marginTop: "8px",
+              cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.6 : 1,
+              fontFamily: "'Space Grotesk', sans-serif", display: "flex", alignItems: "center",
+              justifyContent: "center", gap: "8px",
+            }}
           >
             {saving ? <><Loader2 size={15} className="animate-spin" /> SAVING</> : "SAVE CHANGES"}
           </button>
-        </form>
 
+        </form>
       </div>
     </main>
   );

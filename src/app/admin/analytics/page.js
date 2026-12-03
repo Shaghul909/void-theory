@@ -13,7 +13,7 @@ async function getAnalyticsData(year, month) {
     // Orders in selected month
     supabaseAdmin
       .from("orders")
-      .select("id, total, status, created_at")
+      .select("id, order_number, customer_name, customer_phone, city, total, status, created_at")
       .gte("created_at", startDate)
       .lt("created_at", endDate),
 

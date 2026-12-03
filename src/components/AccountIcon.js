@@ -62,18 +62,53 @@ export default function AccountIcon() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-9 z-50 w-48 border border-[#D9B99A] bg-[#F5EFE7] py-1 shadow-lg">
+        <div style={{
+          position: "absolute",
+          right: 0,
+          top: "44px",
+          width: "180px",
+          background: "var(--burgundy-deep)",
+          border: "1px solid rgba(255,255,255,0.1)",
+          boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
+          zIndex: 50,
+        }}>
           <Link
             href="/account"
             onClick={() => setOpen(false)}
-            className="block px-5 py-3 text-[11px] tracking-widest text-[#4A100E] hover:bg-[#EDE2D6] transition-colors"
+            style={{
+              display: "block",
+              padding: "14px 18px",
+              fontSize: "9px",
+              letterSpacing: "0.2em",
+              fontWeight: 600,
+              color: "var(--cream)",
+              borderBottom: "1px solid rgba(255,255,255,0.08)",
+              transition: "opacity 0.2s",
+            }}
+            onMouseEnter={e => e.currentTarget.style.opacity = "0.65"}
+            onMouseLeave={e => e.currentTarget.style.opacity = "1"}
           >
             MY ACCOUNT
           </Link>
-          <div className="mx-4 border-t border-[#D9B99A]" />
           <button
             onClick={handleLogout}
-            className="block w-full px-5 py-3 text-left text-[11px] tracking-widest text-[#79564D] hover:bg-[#EDE2D6] transition-colors"
+            style={{
+              display: "block",
+              width: "100%",
+              textAlign: "left",
+              padding: "14px 18px",
+              fontSize: "9px",
+              letterSpacing: "0.2em",
+              fontWeight: 600,
+              color: "rgba(251,248,243,0.55)",
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              fontFamily: "'Space Grotesk', sans-serif",
+              transition: "opacity 0.2s",
+            }}
+            onMouseEnter={e => e.currentTarget.style.color = "var(--cream)"}
+            onMouseLeave={e => e.currentTarget.style.color = "rgba(251,248,243,0.55)"}
           >
             SIGN OUT
           </button>

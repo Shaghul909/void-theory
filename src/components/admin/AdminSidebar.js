@@ -6,6 +6,7 @@ import {
   ShoppingBag,
   Package,
   BarChart3,
+  MessageSquare,
   LogOut,
 } from "lucide-react";
 
@@ -13,6 +14,7 @@ const navLinks = [
   { href: "/admin/orders",    label: "Orders",    icon: ShoppingBag },
   { href: "/admin/products",  label: "Products",  icon: Package },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/admin/reviews",   label: "Reviews",   icon: MessageSquare },
 ];
 
 export default function AdminSidebar() {

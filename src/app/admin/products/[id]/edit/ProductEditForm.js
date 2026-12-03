@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
+import ImageUploader from "@/components/admin/ImageUploader";
 
 const SIZES = ["S", "M", "L", "XL"];
 
@@ -14,6 +15,7 @@ export default function ProductEditForm({ product, stockMap }) {
   const [description, setDescription] = useState(product.description || "");
   const [price, setPrice] = useState(product.price.toString());
   const [isActive, setIsActive] = useState(product.is_active);
+  const [images, setImages] = useState(product.images || []);
   const [stock, setStock] = useState({
     S: stockMap.S ?? 0,
     M: stockMap.M ?? 0,
@@ -42,7 +44,7 @@ export default function ProductEditForm({ product, stockMap }) {
     const response = await fetch(`/api/admin/products/${product.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, description, price: parsedPrice, isActive, stock }),
+      body: JSON.stringify({ name, description, price: parsedPrice, isActive, images, stock }),
     });
 
     const data = await response.json();
@@ -121,6 +123,13 @@ export default function ProductEditForm({ product, stockMap }) {
                 />
               </div>
             </div>
+          </div>
+
+          {/* Images */}
+          <div className="rounded-xl border border-[#1f1f1f] bg-[#111] p-6">
+            <h2 className="mb-2 font-semibold">Product images</h2>
+            <p className="mb-5 text-xs text-[#555]">First image is the main photo shown on the shop. Reorder with ↑↓.</p>
+            <ImageUploader value={images} onChange={setImages} />
           </div>
 
           {/* Stock management */}

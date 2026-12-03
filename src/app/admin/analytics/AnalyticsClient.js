@@ -40,37 +40,51 @@ export default function AnalyticsClient({ data, selectedYear, selectedMonth }) {
   }
 
   async function downloadExcel() {
-    const xlsx = (await import("xlsx")).default;
+    try {
+      // xlsx exports the full module as default in some bundlers, as named in others
+      const xlsxModule = await import("xlsx");
+      const xlsx = xlsxModule.default ?? xlsxModule;
 
-    // Orders sheet
-    const ordersSheet = xlsx.utils.json_to_sheet(
-      orders.map((o) => ({
-        "Order Number": o.order_number || "",
-        "Date": new Date(o.created_at).toLocaleDateString("en-PK"),
-        "Status": o.status,
-        "Total (Rs.)": o.total,
-      }))
-    );
+      const ordersSheet = xlsx.utils.json_to_sheet(
+        orders.map((o) => ({
+          "Order Number": o.order_number || o.id,
+          "Date": new Date(o.created_at).toLocaleDateString("en-PK", {
+            day: "numeric", month: "long", year: "numeric",
+          }),
+          "Customer": o.customer_name || "",
+          "Phone": o.customer_phone || "",
+          "City": o.city || "",
+          "Status": o.status,
+          "Total (Rs.)": o.total,
+        }))
+      );
 
-    // Summary sheet
-    const summarySheet = xlsx.utils.json_to_sheet([
-      { Metric: "Total Orders", Value: totalOrders },
-      { Metric: "Revenue (Rs.)", Value: revenue },
-      { Metric: "Items Sold", Value: totalItemsSold },
-      { Metric: "Pending", Value: statusCounts.Pending },
-      { Metric: "Confirmed", Value: statusCounts.Confirmed },
-      { Metric: "Processing", Value: statusCounts.Processing },
-      { Metric: "Shipped", Value: statusCounts.Shipped },
-      { Metric: "Delivered", Value: statusCounts.Delivered },
-      { Metric: "Cancelled", Value: statusCounts.Cancelled },
-    ]);
+      const summarySheet = xlsx.utils.json_to_sheet([
+        { Metric: "Month", Value: `${MONTHS[selectedMonth - 1]} ${selectedYear}` },
+        { Metric: "", Value: "" },
+        { Metric: "Total Orders", Value: totalOrders },
+        { Metric: "Revenue (Rs.)", Value: revenue },
+        { Metric: "Items Sold", Value: totalItemsSold },
+        { Metric: "", Value: "" },
+        { Metric: "Pending", Value: statusCounts.Pending },
+        { Metric: "Confirmed", Value: statusCounts.Confirmed },
+        { Metric: "Processing", Value: statusCounts.Processing },
+        { Metric: "Shipped", Value: statusCounts.Shipped },
+        { Metric: "Delivered", Value: statusCounts.Delivered },
+        { Metric: "Cancelled", Value: statusCounts.Cancelled },
+      ]);
 
-    const workbook = xlsx.utils.book_new();
-    xlsx.utils.book_append_sheet(workbook, summarySheet, "Summary");
-    xlsx.utils.book_append_sheet(workbook, ordersSheet, "Orders");
+      const workbook = xlsx.utils.book_new();
+      xlsx.utils.book_append_sheet(workbook, summarySheet, "Summary");
+      xlsx.utils.book_append_sheet(workbook, ordersSheet, "Orders");
 
-    const monthLabel = `${MONTHS[selectedMonth - 1]}-${selectedYear}`;
-    xlsx.writeFile(workbook, `VOID-THEORY-${monthLabel}.xlsx`);
+      const monthLabel = `${MONTHS[selectedMonth - 1]}-${selectedYear}`;
+      xlsx.writeFile(workbook, `VOID-THEORY-${monthLabel}.xlsx`);
+
+    } catch (err) {
+      console.error("Excel export error:", err);
+      alert(`Export failed: ${err.message}`);
+    }
   }
 
   const monthValue = `${selectedYear}-${String(selectedMonth).padStart(2, "0")}`;

@@ -1,71 +1,78 @@
 import "./globals.css";
-import Link from "next/link";
-import CartIcon from "@/components/CartIcon";
-import AccountIcon from "@/components/AccountIcon";
-import MobileMenu from "@/components/MobileMenu";
 import { AuthProvider } from "@/lib/authContext";
-import { Search, Heart } from "lucide-react";
+import PremiumNavbar from "@/components/PremiumNavbar";
+import ScrollToTop from "@/components/ScrollToTop";
 
 export const metadata = {
-  title: "VOID THEORY | Beyond the Ordinary",
-  description: "Discover the VOID THEORY collection. Urdu-inspired streetwear made in Pakistan.",
+  metadataBase: new URL("https://shopvoidtheory.com"),
+  title: {
+    default: "VOID THEORY | Premium Pakistani Streetwear",
+    template: "%s | VOID THEORY",
+  },
+  description:
+    "Discover VOID THEORY — where Urdu poetry meets contemporary streetwear. Premium clothing with cultural depth, made in Pakistan. Shop T-shirts and hoodies from The Urdu Series.",
+  keywords: [
+    "Pakistani streetwear",
+    "Urdu fashion",
+    "premium clothing Pakistan",
+    "void theory",
+    "Urdu graphic tees",
+    "Pakistani clothing brand",
+    "streetwear Pakistan",
+    "Urdu poetry clothing",
+    "Karachi fashion",
+    "Pakistani hoodies",
+  ],
+  authors: [{ name: "VOID THEORY", url: "https://shopvoidtheory.com" }],
+  creator: "VOID THEORY",
+  publisher: "VOID THEORY",
+  openGraph: {
+    type: "website",
+    locale: "en_PK",
+    url: "https://shopvoidtheory.com",
+    siteName: "VOID THEORY",
+    title: "VOID THEORY | Beyond the Ordinary",
+    description:
+      "Premium Urdu-inspired streetwear made in Pakistan. T-shirts and hoodies from The Urdu Series — clothing that carries meaning.",
+    images: [
+      {
+        url: "/images/home page photo.jpg",
+        width: 1200,
+        height: 630,
+        alt: "VOID THEORY — The Urdu Series",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VOID THEORY | Beyond the Ordinary",
+    description: "Premium Urdu-inspired streetwear made in Pakistan.",
+    images: ["/images/home page photo.jpg"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+        <meta name="theme-color" content="#2A0A0A" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body>
         <AuthProvider>
 
-          {/* Announcement Bar */}
-          <div className="w-full bg-[#4A100E] px-4 py-2.5 text-center text-[10px] font-medium tracking-[0.25em] text-[#F5EFE7]">
-            VOID THEORY · BEYOND THE ORDINARY · MADE IN PAKISTAN
-          </div>
+          {/* Scroll to top on every page change */}
+          <ScrollToTop />
 
           {/* Navbar */}
-          <header className="sticky top-0 z-40 w-full border-b border-[#D9B99A] bg-[#F5EFE7]">
-            <div className="mx-auto flex max-w-[1600px] items-center justify-between px-8 py-5 md:px-16 md:py-6">
-
-              {/* Brand */}
-              <Link href="/" className="text-2xl font-bold tracking-[0.18em] text-[#4A100E] md:text-[26px]">
-                VOID THEORY
-              </Link>
-
-              {/* Desktop nav */}
-              <nav className="hidden items-center gap-9 md:flex">
-                {[
-                  ["/", "HOME"],
-                  ["/t-shirts", "T-SHIRTS"],
-                  ["/hoodies", "HOODIES"],
-                  ["/about", "ABOUT"],
-                  ["/contact", "CONTACT"],
-                ].map(([href, label]) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="group relative text-[11px] font-medium tracking-[0.14em] text-[#4A100E] transition-opacity hover:opacity-70"
-                  >
-                    {label}
-                    <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[#4A100E] transition-all duration-300 group-hover:w-full" />
-                  </Link>
-                ))}
-              </nav>
-
-              {/* Icons */}
-              <div className="flex items-center gap-6 text-[#4A100E]">
-                <Link href="/search" aria-label="Search" className="transition-opacity hover:opacity-70">
-                  <Search size={21} strokeWidth={1.5} />
-                </Link>
-                <Link href="/wishlist" aria-label="Wishlist" className="transition-opacity hover:opacity-70">
-                  <Heart size={21} strokeWidth={1.5} />
-                </Link>
-                <AccountIcon />
-                <CartIcon />
-                <MobileMenu />
-              </div>
-
-            </div>
-          </header>
+          <PremiumNavbar />
 
           {children}
 

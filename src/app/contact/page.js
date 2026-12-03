@@ -20,6 +20,7 @@ export default function ContactPage() {
 
   const [submitted, setSubmitted] = useState(false);
   const [emailError, setEmailError] = useState("");
+  const [sending, setSending] = useState(false);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -36,29 +37,45 @@ export default function ContactPage() {
     }
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const trimmedEmail = form.email.trim();
-
-    if (!emailRegex.test(trimmedEmail)) {
+    if (!emailRegex.test(form.email.trim())) {
       setEmailError("Please enter a valid email address.");
-      setSubmitted(false);
       return;
     }
-
     setEmailError("");
+    setSubmitted(false);
+    setSending(true);
 
-    // Frontend demo only. Backend integration will come later.
-    setSubmitted(true);
+    // Send via API
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          subject: form.subject,
+          message: form.message,
+        }),
+      });
 
-    setForm({
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-    });
+      const data = await res.json();
+      setSending(false);
+
+      if (!res.ok || !data.success) {
+        setEmailError(data.error || "Something went wrong. Please try again.");
+        return;
+      }
+
+      setSubmitted(true);
+      setForm({ name: "", email: "", subject: "", message: "" });
+    } catch {
+      setSending(false);
+      setEmailError("Network error. Please check your connection and try again.");
+    }
   }
 
   return (
@@ -191,14 +208,11 @@ export default function ContactPage() {
               className="mb-7 border border-[#BDA18F] bg-[#E5D8C9] p-5 text-sm"
               role="status"
             >
-              <p className="font-semibold">
-                Thank you for reaching out!
+              <p className="font-semibold text-[#4A100E]">
+                Message sent.
               </p>
-
               <p className="mt-2 text-[#79564D]">
-                Your demo submission was successful.
-                The actual message delivery will be enabled
-                after backend integration.
+                We will get back to you within 24 hours. Check your inbox for a confirmation.
               </p>
             </div>
           )}
@@ -335,10 +349,11 @@ export default function ContactPage() {
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-3 bg-[#4A100E] py-5 text-xs font-semibold tracking-[0.2em] !text-white transition duration-300 hover:bg-[#67231E]"
+              disabled={sending}
+              className="flex w-full items-center justify-center gap-3 bg-[#4A100E] py-5 text-xs font-semibold tracking-[0.2em] !text-white transition duration-300 hover:bg-[#67231E] disabled:opacity-60"
             >
-              SEND MESSAGE
-              <Send size={16} />
+              {sending ? "SENDING..." : "SEND MESSAGE"}
+              {!sending && <Send size={16} />}
             </button>
 
             <p className="text-center text-[10px] tracking-wide text-[#79564D]">

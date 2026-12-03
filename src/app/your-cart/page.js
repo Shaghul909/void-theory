@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -8,27 +7,19 @@ export default function CartPage() {
   const [items, setItems] = useState([]);
 
   useEffect(() => {
-    const saved = JSON.parse(
-      localStorage.getItem("void-theory-cart") || "[]"
-    );
+    const saved = JSON.parse(localStorage.getItem("void-theory-cart") || "[]");
     setItems(saved);
   }, []);
 
   function updateCart(updatedItems) {
     setItems(updatedItems);
-    localStorage.setItem(
-      "void-theory-cart",
-      JSON.stringify(updatedItems)
-    );
+    localStorage.setItem("void-theory-cart", JSON.stringify(updatedItems));
     window.dispatchEvent(new Event("cart-updated"));
   }
 
   function changeQuantity(index, amount) {
     const updated = [...items];
-    updated[index].quantity = Math.max(
-      1,
-      updated[index].quantity + amount
-    );
+    updated[index].quantity = Math.max(1, updated[index].quantity + amount);
     updateCart(updated);
   }
 
@@ -36,138 +27,118 @@ export default function CartPage() {
     updateCart(items.filter((_, i) => i !== index));
   }
 
-  const subtotal = items.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
+  const subtotal = items.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+
+  const qtyBtn = {
+    width: "32px", height: "32px", border: "1px solid var(--beige)",
+    background: "white", fontSize: "16px", cursor: "pointer",
+    display: "flex", alignItems: "center", justifyContent: "center",
+    color: "var(--burgundy-dark)", transition: "all 0.15s",
+    fontFamily: "'Space Grotesk', sans-serif",
+  };
 
   return (
-    <main className="min-h-screen bg-[#F5EFE7] text-[#4A100E]">
-      <section className="mx-auto max-w-[1450px] px-6 py-16 md:px-12 lg:px-16">
+    <main style={{ minHeight: "100vh", background: "var(--cream)", color: "var(--burgundy-dark)" }}>
+      <section style={{ maxWidth: "1450px", margin: "0 auto", padding: "64px 6%" }}>
 
-        <p className="mb-4 text-xs tracking-[0.25em]">
+        <p style={{ fontSize: "9px", letterSpacing: "0.26em", color: "#98766A", marginBottom: "12px" }}>
           VOID THEORY / YOUR CART
         </p>
-
-        <h1 className="mb-12 font-serif text-5xl">
+        <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(40px, 6vw, 64px)", fontWeight: 400, lineHeight: 1.05, marginBottom: "48px" }}>
           Shopping cart.
         </h1>
 
         {items.length === 0 ? (
-          <div className="border-t border-[#DCCFC2] py-16 text-center">
-            <h2 className="mb-4 font-serif text-2xl">
-              Your cart is currently empty.
+          <div style={{ borderTop: "1px solid var(--beige-light)", padding: "80px 20px", textAlign: "center" }}>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "28px", fontWeight: 400, marginBottom: "16px" }}>
+              Your cart is empty.
             </h2>
-
-            <Link
-              href="/t-shirts"
-              className="inline-flex items-center justify-center bg-[#4A100E] px-8 py-4 text-xs font-medium tracking-widest transition-colors duration-300 hover:bg-[#70251F]"
-              style={{ color: "#FFFFFF" }}
-            >
+            <Link href="/t-shirts" style={{
+              display: "inline-block", padding: "14px 36px",
+              background: "var(--burgundy-dark)", color: "var(--cream)",
+              fontSize: "10px", letterSpacing: "0.18em", fontWeight: 600,
+              fontFamily: "'Space Grotesk', sans-serif",
+            }}>
               CONTINUE SHOPPING
             </Link>
           </div>
         ) : (
-          <div className="grid gap-12 lg:grid-cols-[1fr_350px]">
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: "48px", alignItems: "start" }} className="cart-grid">
 
-            <section>
-              <div className="mb-5 grid grid-cols-[1fr_auto] border-b border-[#DCCFC2] pb-4 text-xs tracking-widest">
+            {/* Items */}
+            <div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr auto", paddingBottom: "12px", borderBottom: "1px solid var(--beige-light)", fontSize: "9px", letterSpacing: "0.22em", color: "#98766A" }}>
                 <span>PRODUCT</span>
-                <span>PRICE</span>
+                <span>TOTAL</span>
               </div>
 
               {items.map((item, index) => (
-                <div
-                  key={`${item.id}-${item.size}-${index}`}
-                  className="grid grid-cols-[1fr_auto] gap-4 border-b border-[#DCCFC2] py-7"
-                >
-                  <div className="flex gap-5">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="h-36 w-28 object-cover"
-                    />
+                <div key={`${item.id}-${item.size}-${index}`} style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "16px", padding: "24px 0", borderBottom: "1px solid var(--beige-light)" }}>
+                  <div style={{ display: "flex", gap: "20px" }}>
+                    <img src={item.image} alt={item.name} style={{ width: "96px", height: "120px", objectFit: "cover", flexShrink: 0 }} />
 
-                    <div className="flex flex-col justify-between py-1">
+                    <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "4px 0" }}>
                       <div>
-                        <h2 className="text-sm font-medium">
-                          {item.name}
-                        </h2>
-
-                        <p className="mt-2 text-xs text-[#80645A]">
-                          Size: {item.size}
-                        </p>
+                        <h2 style={{ fontSize: "14px", fontWeight: 500, marginBottom: "6px" }}>{item.name}</h2>
+                        <p style={{ fontSize: "12px", color: "#80645A" }}>Size: {item.size}</p>
                       </div>
 
-                      <div className="flex items-center gap-4 text-sm">
-                        <button
-                          onClick={() => changeQuantity(index, -1)}
-                          aria-label="Decrease quantity"
-                        >
-                          −
-                        </button>
-
-                        <span>{item.quantity}</span>
-
-                        <button
-                          onClick={() => changeQuantity(index, 1)}
-                          aria-label="Increase quantity"
-                        >
-                          +
-                        </button>
+                      {/* Qty controls */}
+                      <div style={{ display: "flex", alignItems: "center", gap: "0" }}>
+                        <button onClick={() => changeQuantity(index, -1)} aria-label="Decrease" style={qtyBtn}>−</button>
+                        <span style={{ width: "40px", textAlign: "center", fontSize: "13px", fontWeight: 600, border: "1px solid var(--beige)", borderLeft: "none", borderRight: "none", height: "32px", display: "flex", alignItems: "center", justifyContent: "center", background: "white" }}>
+                          {item.quantity}
+                        </span>
+                        <button onClick={() => changeQuantity(index, 1)} aria-label="Increase" style={qtyBtn}>+</button>
                       </div>
 
                       <button
                         onClick={() => removeItem(index)}
-                        className="mt-3 inline-flex w-fit items-center text-[11px] font-medium tracking-wider text-[#4A100E] transition-colors duration-300 hover:text-[#A33A32] hover:underline underline-offset-4"
+                        style={{ background: "none", border: "none", cursor: "pointer", fontSize: "11px", letterSpacing: "0.12em", color: "#98766A", textDecoration: "underline", textUnderlineOffset: "3px", textAlign: "left", padding: 0, fontFamily: "'Space Grotesk', sans-serif" }}
                       >
                         Remove
                       </button>
                     </div>
                   </div>
 
-                  <p className="text-sm">
-                    Rs. {(item.price * item.quantity).toLocaleString("en-PK")}
+                  <p style={{ fontSize: "14px", fontWeight: 600, whiteSpace: "nowrap" }}>
+                    Rs. {(Number(item.price) * Number(item.quantity)).toLocaleString("en-PK")}
                   </p>
                 </div>
               ))}
-            </section>
+            </div>
 
-            <aside className="h-fit bg-[#EEE4D9] p-7">
-              <h2 className="mb-7 font-serif text-xl">
+            {/* Summary */}
+            <aside style={{ background: "var(--warm-cream)", border: "1px solid var(--beige-light)", padding: "28px" }}>
+              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "22px", fontWeight: 400, marginBottom: "24px" }}>
                 Order summary
               </h2>
 
-              <div className="mb-4 flex justify-between text-sm">
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", marginBottom: "12px" }}>
                 <span>Subtotal</span>
                 <span>Rs. {subtotal.toLocaleString("en-PK")}</span>
               </div>
-
-              <div className="mb-6 flex justify-between text-sm">
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", color: "#79564D", marginBottom: "20px" }}>
                 <span>Shipping</span>
                 <span>Calculated at checkout</span>
               </div>
 
-              <div className="border-t border-[#D5C5B7] pt-5">
-                <div className="mb-7 flex justify-between">
-                  <strong>Total</strong>
-                  <strong>
-                    Rs. {subtotal.toLocaleString("en-PK")}
-                  </strong>
+              <div style={{ borderTop: "1px solid var(--beige)", paddingTop: "20px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: "15px", marginBottom: "24px" }}>
+                  <span>Total</span>
+                  <span>Rs. {subtotal.toLocaleString("en-PK")}</span>
                 </div>
 
-                <Link
-                  href="/checkout"
-                  className="block bg-[#4A100E] py-5 text-center text-xs tracking-widest transition-colors duration-300 hover:bg-[#70251F]"
-                  style={{ color: "#FFFFFF" }}
-                >
+                <Link href="/checkout" style={{
+                  display: "block", textAlign: "center", padding: "16px",
+                  background: "var(--burgundy-dark)", color: "var(--cream)",
+                  fontSize: "10px", letterSpacing: "0.18em", fontWeight: 600,
+                  marginBottom: "12px", fontFamily: "'Space Grotesk', sans-serif",
+                }}>
                   CONTINUE TO CHECKOUT
                 </Link>
 
-                <Link
-                  href="/t-shirts"
-                  className="mt-5 block text-center text-xs underline"
-                >
+                <Link href="/t-shirts" style={{ display: "block", textAlign: "center", fontSize: "11px", color: "#79564D", textDecoration: "underline", textUnderlineOffset: "3px" }}>
                   Continue shopping
                 </Link>
               </div>

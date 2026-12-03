@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { Loader2 } from "lucide-react";
-import { Suspense } from "react";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") || "/account";
+  // Validate redirect — only allow relative paths
+  const rawNext = searchParams.get("next") || "";
+  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/account";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,61 +39,98 @@ function LoginForm() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F5EFE7] text-[#4A100E]">
-      <div className="mx-auto max-w-md px-6 py-20">
+    <main style={{ minHeight: "100vh", background: "var(--cream)", display: "flex", alignItems: "center" }}>
+      <div style={{ width: "100%", maxWidth: "420px", margin: "0 auto", padding: "60px 24px" }}>
 
-        <p className="mb-3 text-xs tracking-[0.3em] text-[#98766A]">YOUR ACCOUNT</p>
-        <h1 className="mb-10 text-4xl">Sign in.</h1>
+        {/* Header */}
+        <div style={{ marginBottom: "48px" }}>
+          <Link href="/" style={{ fontSize: "9px", letterSpacing: "0.26em", color: "var(--gold)", fontWeight: 600, display: "block", marginBottom: "24px" }}>
+            ← VOID THEORY
+          </Link>
+          <p style={{ fontSize: "9px", letterSpacing: "0.3em", color: "#98766A", marginBottom: "10px" }}>
+            YOUR ACCOUNT
+          </p>
+          <h1 style={{
+            fontFamily: "'Cormorant Garamond', serif",
+            fontSize: "clamp(36px, 6vw, 52px)",
+            fontWeight: 400,
+            color: "var(--burgundy-dark)",
+            margin: 0,
+            lineHeight: 1.05,
+          }}>
+            Sign in.
+          </h1>
+        </div>
 
+        {/* Error */}
         {error && (
-          <div className="mb-6 border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 rounded-lg">
+          <div style={{ marginBottom: "24px", padding: "14px 16px", border: "1px solid #f5c6cb", background: "#fdf0f1", fontSize: "13px", color: "#721c24" }} role="alert">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Form */}
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           <div>
-            <label htmlFor="email" className="mb-2 block text-xs tracking-widest text-[#79564D]">
+            <label style={{ display: "block", fontSize: "9px", letterSpacing: "0.22em", color: "#79564D", marginBottom: "8px", fontWeight: 600 }}>
               EMAIL
             </label>
             <input
-              id="email"
               type="email"
               value={email}
               onChange={(e) => { setEmail(e.target.value); setError(""); }}
               required
               autoComplete="email"
-              className="w-full h-[54px] border border-[#D9B99A] bg-transparent rounded-xl px-4 text-sm outline-none focus:border-[#4A100E] transition"
+              style={{
+                width: "100%", height: "52px", border: "1px solid var(--beige)", borderRadius: "2px",
+                background: "white", padding: "0 16px", fontSize: "14px", color: "var(--ink)",
+                outline: "none", fontFamily: "'Space Grotesk', sans-serif", boxSizing: "border-box",
+                transition: "border-color 0.2s",
+              }}
+              onFocus={e => e.target.style.borderColor = "var(--burgundy-dark)"}
+              onBlur={e => e.target.style.borderColor = "var(--beige)"}
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-2 block text-xs tracking-widest text-[#79564D]">
+            <label style={{ display: "block", fontSize: "9px", letterSpacing: "0.22em", color: "#79564D", marginBottom: "8px", fontWeight: 600 }}>
               PASSWORD
             </label>
             <input
-              id="password"
               type="password"
               value={password}
               onChange={(e) => { setPassword(e.target.value); setError(""); }}
               required
               autoComplete="current-password"
-              className="w-full h-[54px] border border-[#D9B99A] bg-transparent rounded-xl px-4 text-sm outline-none focus:border-[#4A100E] transition"
+              style={{
+                width: "100%", height: "52px", border: "1px solid var(--beige)", borderRadius: "2px",
+                background: "white", padding: "0 16px", fontSize: "14px", color: "var(--ink)",
+                outline: "none", fontFamily: "'Space Grotesk', sans-serif", boxSizing: "border-box",
+                transition: "border-color 0.2s",
+              }}
+              onFocus={e => e.target.style.borderColor = "var(--burgundy-dark)"}
+              onBlur={e => e.target.style.borderColor = "var(--beige)"}
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 bg-[#4A100E] py-4 text-xs tracking-widest text-white transition hover:bg-[#67231E] disabled:opacity-50"
+            style={{
+              height: "52px", background: "var(--burgundy-dark)", color: "var(--cream)",
+              border: "none", fontSize: "10px", letterSpacing: "0.2em", fontWeight: 600,
+              cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.6 : 1,
+              fontFamily: "'Space Grotesk', sans-serif", display: "flex", alignItems: "center",
+              justifyContent: "center", gap: "8px", transition: "background 0.2s", marginTop: "8px",
+            }}
           >
             {loading ? <><Loader2 size={15} className="animate-spin" /> SIGNING IN</> : "SIGN IN"}
           </button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-[#79564D]">
+        <p style={{ marginTop: "28px", textAlign: "center", fontSize: "13px", color: "#79564D" }}>
           No account?{" "}
-          <Link href="/account/signup" className="text-[#4A100E] underline underline-offset-4">
+          <Link href="/account/signup" style={{ color: "var(--burgundy-dark)", textDecoration: "underline", textUnderlineOffset: "4px" }}>
             Create one
           </Link>
         </p>
@@ -104,7 +142,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F5EFE7]" />}>
+    <Suspense fallback={<div style={{ minHeight: "100vh", background: "var(--cream)" }} />}>
       <LoginForm />
     </Suspense>
   );

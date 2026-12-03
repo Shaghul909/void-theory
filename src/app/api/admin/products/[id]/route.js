@@ -33,7 +33,7 @@ export async function PATCH(request, { params }) {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const { name, description, price, isActive, stock } = body;
+  const { name, description, price, isActive, images, stock } = body;
 
   if (!name?.trim()) {
     return Response.json({ error: "Name is required." }, { status: 400 });
@@ -44,14 +44,21 @@ export async function PATCH(request, { params }) {
   }
 
   // Update product
+  const updatePayload = {
+    name: name.trim(),
+    description: description?.trim() || null,
+    price,
+    is_active: isActive,
+  };
+
+  // Only update images if provided
+  if (Array.isArray(images) && images.length > 0) {
+    updatePayload.images = images;
+  }
+
   const { error: productError } = await supabaseAdmin
     .from("products")
-    .update({
-      name: name.trim(),
-      description: description?.trim() || null,
-      price,
-      is_active: isActive,
-    })
+    .update(updatePayload)
     .eq("id", id);
 
   if (productError) {

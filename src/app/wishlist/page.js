@@ -1,26 +1,18 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
 export default function WishlistPage() {
-  const [wishlist, setWishlist] = useState([]);
+  const [wishlist, setWishlist]         = useState([]);
   const [selectedSizes, setSelectedSizes] = useState({});
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(
-        localStorage.getItem("void-theory-wishlist") || "[]"
-      );
-
+      const saved = JSON.parse(localStorage.getItem("void-theory-wishlist") || "[]");
       setWishlist(saved);
-
       const sizes = {};
-      saved.forEach((item) => {
-        sizes[item.id] = "M";
-      });
-
+      saved.forEach((item) => { sizes[item.id] = "M"; });
       setSelectedSizes(sizes);
     } catch {
       setWishlist([]);
@@ -29,170 +21,113 @@ export default function WishlistPage() {
 
   function removeItem(id) {
     const updated = wishlist.filter((item) => item.id !== id);
-
     setWishlist(updated);
-
-    localStorage.setItem(
-      "void-theory-wishlist",
-      JSON.stringify(updated)
-    );
+    localStorage.setItem("void-theory-wishlist", JSON.stringify(updated));
   }
 
   function moveToCart(item) {
     const size = selectedSizes[item.id] || "M";
-
-    const cart = JSON.parse(
-      localStorage.getItem("void-theory-cart") || "[]"
-    );
-
-    const existingItem = cart.find(
-      (product) => product.id === item.id && product.size === size
-    );
-
-    if (existingItem) {
-      existingItem.quantity += 1;
-    } else {
-      cart.push({
-        ...item,
-        size,
-        quantity: 1,
-      });
-    }
-
-    localStorage.setItem(
-      "void-theory-cart",
-      JSON.stringify(cart)
-    );
-
+    const cart = JSON.parse(localStorage.getItem("void-theory-cart") || "[]");
+    const existing = cart.find((p) => p.id === item.id && p.size === size);
+    if (existing) { existing.quantity += 1; } else { cart.push({ ...item, size, quantity: 1 }); }
+    localStorage.setItem("void-theory-cart", JSON.stringify(cart));
     window.dispatchEvent(new Event("cart-updated"));
-
     removeItem(item.id);
   }
 
   return (
-    <main className="min-h-screen bg-[#F5EFE7] text-[#4A100E]">
+    <main style={{ minHeight: "100vh", background: "var(--cream)", color: "var(--burgundy-dark)" }}>
+      <section style={{ maxWidth: "1450px", margin: "0 auto", padding: "64px 6%" }}>
 
-      {/* WISHLIST CONTENT */}
-
-      <section className="mx-auto max-w-[1450px] px-6 py-14 md:px-12 md:py-20 lg:px-16">
-
-        <div className="mb-12">
-          <p className="mb-3 text-[11px] font-medium tracking-[0.3em]">
-            YOUR COLLECTION
-          </p>
-
-          <h1 className="font-serif text-4xl md:text-5xl">
+        <div style={{ marginBottom: "48px" }}>
+          <p style={{ fontSize: "9px", letterSpacing: "0.3em", color: "#98766A", marginBottom: "12px" }}>YOUR COLLECTION</p>
+          <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(40px, 6vw, 64px)", fontWeight: 400, lineHeight: 1.05, margin: "0 0 12px" }}>
             Your Wishlist.
           </h1>
-
-          <p className="mt-4 text-sm text-[#79564D]">
-            Products you've saved for later.
-          </p>
+          <p style={{ fontSize: "14px", color: "#79564D" }}>Products you've saved for later.</p>
         </div>
 
         {wishlist.length === 0 ? (
-          <div className="border border-[#D9B99A] px-6 py-20 text-center">
-
-            <h2 className="mb-3 font-serif text-2xl">
+          <div style={{ border: "1px solid var(--beige-light)", padding: "80px 20px", textAlign: "center" }}>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "26px", fontWeight: 400, marginBottom: "12px" }}>
               Your wishlist is empty.
             </h2>
-
-            <p className="mb-8 text-sm text-[#79564D]">
+            <p style={{ fontSize: "13px", color: "#79564D", marginBottom: "32px" }}>
               Save your favourite pieces and find them here.
             </p>
-
-            <Link
-  href="/t-shirts"
-  className="inline-block bg-[#4A100E] px-8 py-4 text-xs font-semibold tracking-widest !text-white transition duration-300 hover:bg-[#67231E]"
->
-  EXPLORE COLLECTION
-</Link>
-
+            <Link href="/t-shirts" style={{
+              display: "inline-block", padding: "14px 36px",
+              background: "var(--burgundy-dark)", color: "var(--cream)",
+              fontSize: "10px", letterSpacing: "0.18em", fontWeight: 600,
+              fontFamily: "'Space Grotesk', sans-serif",
+            }}>
+              EXPLORE COLLECTION
+            </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
-
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "40px 24px" }}>
             {wishlist.map((item) => (
-              <div
-                key={item.id}
-                className="group min-w-0"
-              >
-
-                {/* PRODUCT IMAGE */}
-
-                <Link
-                  href={`/product/${item.id}`}
-                  className="block overflow-hidden bg-[#EDE2D6]"
-                >
+              <div key={item.id}>
+                <Link href={`/product/${item.id}`} style={{ display: "block", overflow: "hidden", background: "var(--beige-light)", aspectRatio: "3/4" }}>
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                    style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.5s ease", display: "block" }}
+                    onMouseEnter={e => e.currentTarget.style.transform = "scale(1.03)"}
+                    onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
                   />
                 </Link>
 
-                {/* PRODUCT DETAILS */}
+                <div style={{ paddingTop: "16px" }}>
+                  <h2 style={{ fontSize: "14px", fontWeight: 500, marginBottom: "4px" }}>{item.name}</h2>
+                  <p style={{ fontSize: "13px", color: "#79564D", marginBottom: "20px" }}>
+                    Rs. {Number(item.price).toLocaleString("en-PK")}
+                  </p>
 
-                <div className="pt-5">
-
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h2 className="text-base font-medium">
-                        {item.name}
-                      </h2>
-
-                      <p className="mt-2 text-sm">
-                        Rs. {Number(item.price).toLocaleString("en-PK")}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* SIZE SELECTOR */}
-
-                  <div className="mt-6">
-                    <label className="text-[11px] font-medium tracking-[0.2em]">
-                      SELECT SIZE
-                    </label>
-
-                    <select
-                      value={selectedSizes[item.id] || "M"}
-                      onChange={(e) =>
-                        setSelectedSizes((previous) => ({
-                          ...previous,
-                          [item.id]: e.target.value,
-                        }))
-                      }
-                      className="mt-3 w-full border border-[#D9B99A] bg-transparent px-4 py-3 text-sm text-[#4A100E] outline-none focus:border-[#4A100E]"
-                    >
-                      <option value="S">S</option>
-                      <option value="M">M</option>
-                      <option value="L">L</option>
-                      <option value="XL">XL</option>
-                    </select>
-                  </div>
-
-                  {/* MOVE TO CART */}
+                  <label style={{ fontSize: "9px", letterSpacing: "0.22em", color: "#98766A", display: "block", marginBottom: "8px" }}>
+                    SELECT SIZE
+                  </label>
+                  <select
+                    value={selectedSizes[item.id] || "M"}
+                    onChange={(e) => setSelectedSizes((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                    style={{
+                      width: "100%", height: "44px", border: "1px solid var(--beige)",
+                      background: "white", padding: "0 14px", fontSize: "13px",
+                      color: "var(--burgundy-dark)", outline: "none", marginBottom: "12px",
+                      fontFamily: "'Space Grotesk', sans-serif",
+                    }}
+                  >
+                    {["S","M","L","XL"].map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
 
                   <button
                     onClick={() => moveToCart(item)}
-                    className="mt-5 w-full bg-[#4A100E] py-4 text-xs tracking-[0.15em] text-white transition duration-300 hover:bg-[#67231E]"
+                    style={{
+                      width: "100%", padding: "13px", background: "var(--burgundy-dark)",
+                      color: "var(--cream)", border: "none", fontSize: "10px",
+                      letterSpacing: "0.18em", fontWeight: 600, cursor: "pointer",
+                      marginBottom: "8px", fontFamily: "'Space Grotesk', sans-serif",
+                      transition: "opacity 0.2s",
+                    }}
                   >
                     MOVE TO CART
                   </button>
 
-                  {/* REMOVE */}
-
                   <button
                     onClick={() => removeItem(item.id)}
-                    className="mt-3 w-full border border-[#4A100E] py-4 text-xs tracking-[0.15em] transition duration-300 hover:bg-[#4A100E] hover:text-white"
+                    style={{
+                      width: "100%", padding: "13px", background: "transparent",
+                      color: "var(--burgundy-dark)", border: "1px solid var(--beige)",
+                      fontSize: "10px", letterSpacing: "0.18em", fontWeight: 600,
+                      cursor: "pointer", fontFamily: "'Space Grotesk', sans-serif",
+                      transition: "all 0.2s",
+                    }}
                   >
-                    REMOVE FROM WISHLIST
+                    REMOVE
                   </button>
-
                 </div>
               </div>
             ))}
-
           </div>
         )}
 

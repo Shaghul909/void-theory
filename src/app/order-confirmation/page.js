@@ -20,7 +20,7 @@ export default function OrderConfirmationPage() {
     return (
       <main className="flex min-h-[70vh] flex-col items-center justify-center bg-[#F5EFE7] px-6 text-center text-[#4A100E]">
         <p className="mb-4 text-sm text-[#98766A]">No recent order found.</p>
-        <Link href="/t-shirts" className="bg-[#4A100E] px-8 py-4 text-xs font-semibold tracking-widest text-white transition hover:bg-[#641B17]">
+        <Link href="/t-shirts" className="bg-[#4A100E] px-8 py-4 text-xs font-semibold tracking-widest transition hover:bg-[#641B17]" style={{ color: "#FBF8F3" }}>
           CONTINUE SHOPPING
         </Link>
       </main>
@@ -126,7 +126,8 @@ export default function OrderConfirmationPage() {
         <div className="flex flex-col items-center gap-4 text-center">
           <Link
             href="/t-shirts"
-            className="w-full bg-[#4A100E] py-4 text-center text-[12px] font-semibold tracking-[0.2em] text-white transition hover:bg-[#641B17]"
+            className="w-full bg-[#4A100E] py-4 text-center text-[12px] font-semibold tracking-[0.2em] transition hover:bg-[#641B17]"
+            style={{ color: "#FBF8F3", display: "block" }}
           >
             CONTINUE SHOPPING
           </Link>

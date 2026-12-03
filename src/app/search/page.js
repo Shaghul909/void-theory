@@ -105,7 +105,10 @@ export default function SearchPage() {
                 <button
                   key={term}
                   onClick={() => setSearchTerm(term)}
-                  className="border border-[#D9B99A] px-5 py-3 text-xs transition duration-300 hover:bg-[#4A100E] hover:text-white"
+                  className="border border-[#D9B99A] px-5 py-3 text-xs transition duration-300"
+                  style={{ color: "var(--burgundy-dark)", background: "transparent" }}
+                  onMouseEnter={e => { e.currentTarget.style.background = "var(--burgundy-dark)"; e.currentTarget.style.color = "var(--cream)"; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--burgundy-dark)"; }}
                 >
                   {term}
                 </button>
@@ -204,7 +207,8 @@ export default function SearchPage() {
 
                   <button
                     onClick={() => setSearchTerm("")}
-                    className="mt-7 bg-[#4A100E] px-8 py-4 text-xs tracking-widest text-white transition hover:bg-[#70251F]"
+                    className="mt-7 bg-[#4A100E] px-8 py-4 text-xs tracking-widest transition hover:bg-[#70251F]"
+                    style={{ color: "var(--cream)" }}
                   >
                     CLEAR SEARCH
                   </button>
