@@ -58,31 +58,22 @@ export default function AccountIcon() {
         aria-label="Account menu"
         className="transition-opacity hover:opacity-60"
       >
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#4A100E] text-[9px] font-bold text-[#F5EFE7]">
-          {user.email?.[0]?.toUpperCase() || "U"}
-        </div>
+        <User size={20} strokeWidth={1.5} />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-9 z-50 w-44 rounded-xl border border-[#D9B99A] bg-[#F5EFE7] py-1 shadow-lg">
+        <div className="absolute right-0 top-9 z-50 w-48 border border-[#D9B99A] bg-[#F5EFE7] py-1 shadow-lg">
           <Link
             href="/account"
             onClick={() => setOpen(false)}
-            className="block px-4 py-2.5 text-xs tracking-widest text-[#4A100E] hover:bg-[#EDE2D6] transition-colors"
+            className="block px-5 py-3 text-[11px] tracking-widest text-[#4A100E] hover:bg-[#EDE2D6] transition-colors"
           >
             MY ACCOUNT
           </Link>
-          <Link
-            href="/account/orders"
-            onClick={() => setOpen(false)}
-            className="block px-4 py-2.5 text-xs tracking-widest text-[#4A100E] hover:bg-[#EDE2D6] transition-colors"
-          >
-            MY ORDERS
-          </Link>
-          <div className="my-1 border-t border-[#D9B99A]" />
+          <div className="mx-4 border-t border-[#D9B99A]" />
           <button
             onClick={handleLogout}
-            className="block w-full px-4 py-2.5 text-left text-xs tracking-widest text-[#79564D] hover:bg-[#EDE2D6] transition-colors"
+            className="block w-full px-5 py-3 text-left text-[11px] tracking-widest text-[#79564D] hover:bg-[#EDE2D6] transition-colors"
           >
             SIGN OUT
           </button>

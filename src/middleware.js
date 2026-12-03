@@ -2,41 +2,31 @@ import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
 /**
- * Middleware — runs on every request matching the config below.
- * Protects all /admin/* routes except /admin/login.
- * If the user is not authenticated, redirects to /admin/login.
+ * Middleware — protects all /admin/* routes except /admin/login.
+ * Verifies the token AND that the user's email is in the ADMIN_EMAILS whitelist.
+ * This prevents any customer account from accessing the admin panel.
  */
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
-  // Allow /admin/login through without auth check
   if (pathname === "/admin/login") {
     return NextResponse.next();
   }
 
-  // Read the Supabase session token from cookies
   const accessToken = request.cookies.get("sb-access-token")?.value;
-  const refreshToken = request.cookies.get("sb-refresh-token")?.value;
 
-  // If no token at all, redirect to login immediately
   if (!accessToken) {
     const loginUrl = new URL("/admin/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // Verify the token is valid by creating a Supabase client and checking the user
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
-      global: {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      },
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-      },
+      global: { headers: { Authorization: `Bearer ${accessToken}` } },
+      auth: { autoRefreshToken: false, persistSession: false },
     }
   );
 
@@ -45,6 +35,17 @@ export async function middleware(request) {
   if (error || !user) {
     const loginUrl = new URL("/admin/login", request.url);
     loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // Check email is in the admin whitelist
+  const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || "admin@voidtheory.com")
+    .split(",")
+    .map((e) => e.trim().toLowerCase());
+
+  if (!ADMIN_EMAILS.includes(user.email?.toLowerCase())) {
+    // Valid Supabase user but NOT an admin — reject
+    const loginUrl = new URL("/admin/login", request.url);
     return NextResponse.redirect(loginUrl);
   }
 

@@ -39,6 +39,21 @@ export async function POST(request) {
     );
   }
 
+  // ── ADMIN WHITELIST ──────────────────────────────────────
+  // Only explicitly listed admin emails can access the panel.
+  // This prevents any customer account from logging into admin.
+  const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || "admin@voidtheory.com")
+    .split(",")
+    .map((e) => e.trim().toLowerCase());
+
+  if (!ADMIN_EMAILS.includes(email.trim().toLowerCase())) {
+    recordFailedAttempt(ip);
+    return Response.json(
+      { error: "Invalid email or password." },
+      { status: 401 }
+    );
+  }
+
   // Use the publishable key to authenticate — this is correct for auth operations
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
