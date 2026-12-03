@@ -397,7 +397,7 @@ a {
 .newsletter-form input {
   flex: 1;
   height: 50px;
-  border: 1px solid #C4A882;
+  border: 1.5px solid #4A100E;
   border-right: none;
   background: white;
   padding: 0 18px;
@@ -405,6 +405,11 @@ a {
   outline: none;
   font-family: 'Space Grotesk', sans-serif;
   color: var(--ink);
+  transition: border-color 0.2s;
+}
+
+.newsletter-form input:focus {
+  border-color: #4A100E;
 }
 
 .newsletter-form input::placeholder {
@@ -413,20 +418,22 @@ a {
 
 .newsletter-form button {
   height: 50px;
-  padding: 0 24px;
+  padding: 0 28px;
   background: var(--burgundy);
   color: white;
-  border: none;
-  font-size: 10px;
+  border: 1.5px solid var(--burgundy);
+  font-size: 11px;
   letter-spacing: 2px;
   cursor: pointer;
   font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
   transition: background 0.2s;
   white-space: nowrap;
 }
 
 .newsletter-form button:hover {
   background: #70251f;
+  border-color: #70251f;
 }
 
 /* ── FOOTER ─────────────────────────────────────────────── */

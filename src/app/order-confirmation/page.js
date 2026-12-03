@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -6,207 +5,133 @@ import Link from "next/link";
 
 export default function OrderConfirmationPage() {
   const [order, setOrder] = useState(null);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     try {
-      const savedOrder = localStorage.getItem("void-theory-last-order");
-
-      if (savedOrder) {
-        setOrder(JSON.parse(savedOrder));
-      }
-    } catch (error) {
-      console.error("Error loading order:", error);
-      setOrder(null);
-    }
+      const saved = localStorage.getItem("void-theory-last-order");
+      if (saved) setOrder(JSON.parse(saved));
+    } catch { setOrder(null); }
+    // Trigger entrance animation
+    setTimeout(() => setMounted(true), 50);
   }, []);
 
-  if (order === null) {
+  if (!order) {
     return (
-      <main className="min-h-screen bg-[#F5EFE7] flex items-center justify-center px-5 text-[#4A100E]">
-        <div className="text-center">
-          <h1 className="text-2xl mb-4">Order confirmation</h1>
-
-          <p className="text-sm text-[#79564D] mb-6">
-            No recent order was found.
-          </p>
-
-          <Link
-            href="/t-shirts"
-            className="inline-block bg-[#4A100E] px-8 py-4 text-xs tracking-widest !text-white"
-          >
-            CONTINUE SHOPPING
-          </Link>
-        </div>
+      <main className="flex min-h-[70vh] flex-col items-center justify-center bg-[#F5EFE7] px-6 text-center text-[#4A100E]">
+        <p className="mb-4 text-sm text-[#98766A]">No recent order found.</p>
+        <Link href="/t-shirts" className="bg-[#4A100E] px-8 py-4 text-xs font-semibold tracking-widest text-white transition hover:bg-[#641B17]">
+          CONTINUE SHOPPING
+        </Link>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#F5EFE7] px-5 py-16 text-[#4A100E]">
-      <div className="mx-auto max-w-3xl">
+    <main className="min-h-screen bg-[#F5EFE7] px-6 py-16 text-[#4A100E] md:px-10">
+      <div className="mx-auto max-w-[680px]">
 
-        {/* ORDER CONFIRMATION HEADER */}
-
-        <div className="mb-10 text-center">
-          <p className="mb-4 text-xs tracking-[0.3em]">
-            VOID THEORY
-          </p>
-
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-[#4A100E] text-3xl">
-            ✓
+        {/* Success header */}
+        <div
+          className="mb-12 text-center"
+          style={{ opacity: mounted ? 1 : 0, transform: mounted ? "translateY(0)" : "translateY(16px)", transition: "opacity 0.5s ease, transform 0.5s ease" }}
+        >
+          {/* Animated checkmark */}
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center border-2 border-[#4A100E]">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4A100E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+              style={{ strokeDasharray: 40, strokeDashoffset: mounted ? 0 : 40, transition: "stroke-dashoffset 0.6s ease 0.3s" }}>
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
           </div>
 
-          <h1 className="mb-3 text-3xl font-medium">
-            Thank you for your order!
-          </h1>
+          <p className="mb-2 text-xs font-medium tracking-[0.3em] text-[#98766A]">VOID THEORY</p>
+          <h1 className="mb-3 text-4xl font-semibold tracking-tight">Thank you.</h1>
+          <p className="text-sm text-[#79564D]">Your order has been received.</p>
 
-          <p className="text-sm text-[#79564D]">
-            Your order has been received successfully.
-          </p>
-
-          <p className="mt-4 text-sm">
-            Order number:{" "}
-            <strong>{order.orderNumber}</strong>
-          </p>
+          <div className="mt-6 inline-block border border-[#D9B99A] bg-[#EDE2D6] px-6 py-3">
+            <p className="text-xs tracking-[0.15em] text-[#98766A]">ORDER NUMBER</p>
+            <p className="mt-1 font-mono text-xl font-bold tracking-widest text-[#4A100E]">{order.orderNumber}</p>
+          </div>
         </div>
 
-        {/* ORDER SUMMARY */}
+        {/* Order items */}
+        <div className="mb-4 border border-[#D9B99A] bg-white">
+          <div className="border-b border-[#EDE2D6] px-6 py-4">
+            <h2 className="text-xs font-semibold tracking-[0.18em] text-[#4A100E]">ORDER SUMMARY</h2>
+          </div>
 
-        <div className="rounded-xl border border-[#D9B99A] bg-[#EEE4D9] p-6 md:p-8">
-
-          <h2 className="mb-6 text-xl font-medium">
-            Order summary
-          </h2>
-
-          <div className="space-y-6">
-            {order.items.map((item, index) => (
-              <div
-                key={`${item.id}-${item.size}-${index}`}
-                className="flex gap-4"
-              >
-                <img
-                  src={item.image}
-                  alt={item.name}
-                  className="h-[110px] w-[90px] rounded-lg border border-[#D9B99A] object-cover"
-                />
-
-                <div className="flex-1">
-                  <h3 className="text-sm font-medium">
-                    {item.name}
-                  </h3>
-
-                  <p className="mt-2 text-xs text-[#79564D]">
-                    Size: {item.size}
-                  </p>
-
-                  <p className="mt-1 text-xs text-[#79564D]">
-                    Quantity: {item.quantity}
-                  </p>
-
-                  <p className="mt-2 text-sm">
-                    Rs.{" "}
-                    {(
-                      Number(item.price) *
-                      Number(item.quantity)
-                    ).toLocaleString("en-PK")}
-                  </p>
+          <div className="divide-y divide-[#EDE2D6]">
+            {order.items?.map((item, i) => (
+              <div key={i} className="flex items-center gap-4 px-6 py-5">
+                <img src={item.image} alt={item.name} className="h-20 w-16 object-cover border border-[#EDE2D6] flex-shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium">{item.name}</p>
+                  <p className="mt-1 text-xs text-[#79564D]">Size: {item.size} · Qty: {item.quantity}</p>
                 </div>
+                <p className="text-sm font-semibold flex-shrink-0">
+                  Rs. {(Number(item.price) * Number(item.quantity)).toLocaleString("en-PK")}
+                </p>
               </div>
             ))}
           </div>
 
-          <div className="my-7 border-t border-[#D9B99A]" />
-
-          <div className="space-y-4 text-sm">
-            <div className="flex justify-between">
+          <div className="border-t border-[#EDE2D6] px-6 py-4 space-y-3">
+            <div className="flex justify-between text-sm text-[#79564D]">
               <span>Subtotal</span>
-              <span>
-                Rs. {order.subtotal.toLocaleString("en-PK")}
-              </span>
+              <span>Rs. {order.subtotal?.toLocaleString("en-PK")}</span>
             </div>
-
-            <div className="flex justify-between">
+            <div className="flex justify-between text-sm text-[#79564D]">
               <span>Shipping</span>
-              <span>
-                Rs. {order.shipping.toLocaleString("en-PK")}
-              </span>
+              <span>Rs. {order.shipping?.toLocaleString("en-PK")}</span>
             </div>
-
-            <div className="flex justify-between border-t border-[#D9B99A] pt-5 text-base font-semibold">
+            <div className="flex justify-between text-base font-bold border-t border-[#EDE2D6] pt-4">
               <span>Total</span>
-              <span>
-                Rs. {order.total.toLocaleString("en-PK")}
-              </span>
+              <span>Rs. {order.total?.toLocaleString("en-PK")}</span>
             </div>
           </div>
         </div>
 
-        {/* DELIVERY DETAILS */}
-
-        <div className="mt-6 rounded-xl border border-[#D9B99A] bg-[#EEE4D9] p-6 md:p-8">
-
-          <h2 className="mb-5 text-xl font-medium">
-            Delivery details
-          </h2>
-
-          <div className="space-y-3 text-sm">
-            <p>
-              <strong>Name:</strong> {order.customer.name}
-            </p>
-
-            <p>
-              <strong>Email:</strong> {order.customer.email}
-            </p>
-
-            <p>
-              <strong>Phone:</strong> {order.customer.phone}
-            </p>
-
-            <p>
-              <strong>Address:</strong> {order.customer.address}
-            </p>
-
-            <p>
-              <strong>City:</strong> {order.customer.city}
-            </p>
-
-            {order.customer.postalCode && (
-              <p>
-                <strong>Postal code:</strong>{" "}
-                {order.customer.postalCode}
-              </p>
-            )}
-
-            <p>
-              <strong>Country:</strong> Pakistan
-            </p>
+        {/* Delivery details */}
+        <div className="mb-4 border border-[#D9B99A] bg-white">
+          <div className="border-b border-[#EDE2D6] px-6 py-4">
+            <h2 className="text-xs font-semibold tracking-[0.18em] text-[#4A100E]">DELIVERY DETAILS</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-6 px-6 py-5 text-sm">
+            {[
+              ["Name", order.customer?.name],
+              ["Phone", order.customer?.phone],
+              order.customer?.email ? ["Email", order.customer.email] : null,
+              ["City", order.customer?.city],
+            ].filter(Boolean).map(([label, value]) => (
+              <div key={label}>
+                <p className="text-[10px] font-semibold tracking-[0.15em] text-[#98766A]">{label.toUpperCase()}</p>
+                <p className="mt-1 text-[#241816]">{value}</p>
+              </div>
+            ))}
+            <div className="col-span-2">
+              <p className="text-[10px] font-semibold tracking-[0.15em] text-[#98766A]">ADDRESS</p>
+              <p className="mt-1 text-[#241816]">{order.customer?.address}, {order.customer?.city}, Pakistan{order.customer?.postalCode ? ` ${order.customer.postalCode}` : ""}</p>
+            </div>
           </div>
         </div>
 
-        {/* PAYMENT METHOD */}
-
-        <div className="mt-6 rounded-xl border border-[#D9B99A] bg-[#EEE4D9] p-6">
-          <h2 className="mb-3 text-lg font-medium">
-            Payment method
-          </h2>
-
-          <p className="text-sm">
-            Cash on Delivery (COD)
-          </p>
-
-          <p className="mt-2 text-xs text-[#79564D]">
-            Payment will be collected when your order is delivered.
-          </p>
+        {/* Payment */}
+        <div className="mb-10 border border-[#D9B99A] bg-white px-6 py-5">
+          <p className="text-[10px] font-semibold tracking-[0.15em] text-[#98766A]">PAYMENT METHOD</p>
+          <p className="mt-1 text-sm font-medium">Cash on Delivery</p>
+          <p className="mt-1 text-xs text-[#79564D]">Payment will be collected when your order arrives.</p>
         </div>
 
-        {/* CONTINUE SHOPPING BUTTON */}
-
-        <div className="mt-8 text-center">
+        {/* CTA */}
+        <div className="flex flex-col items-center gap-4 text-center">
           <Link
             href="/t-shirts"
-            className="inline-block bg-[#4A100E] px-10 py-5 text-xs font-semibold tracking-widest !text-white transition hover:bg-[#641B17]"
+            className="w-full bg-[#4A100E] py-4 text-center text-[12px] font-semibold tracking-[0.2em] text-white transition hover:bg-[#641B17]"
           >
             CONTINUE SHOPPING
+          </Link>
+          <Link href="/track-order" className="text-xs tracking-widest text-[#79564D] underline underline-offset-4 transition hover:text-[#4A100E]">
+            Track your order
           </Link>
         </div>
 
