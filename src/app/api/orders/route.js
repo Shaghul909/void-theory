@@ -20,6 +20,9 @@ export async function POST(request) {
     `http://localhost:3004`,
     `https://voidtheory.com`,
     `https://www.voidtheory.com`,
+    `https://void-theory-ten.vercel.app`,
+    `https://shopvoidtheory.com`,
+    `https://www.shopvoidtheory.com`,
   ];
 
   // In production, enforce origin. In development, allow localhost.
