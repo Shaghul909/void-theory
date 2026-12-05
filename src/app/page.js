@@ -219,7 +219,7 @@ export default async function Home() {
 
       {/* FOOTER */}
       <footer className="footer">
-        <div style={{ maxWidth: "1450px", margin: "0 auto", padding: "72px 6% 0" }}>
+        <div style={{ maxWidth: "1450px", margin: "0 auto", padding: "0" }}>
 
           {/* Main grid */}
           <div style={{
@@ -300,13 +300,13 @@ export default async function Home() {
             </div>
 
             {/* NOVA.CS */}
-            <div style={{
-              borderLeft: "1px solid rgba(255,255,255,0.08)",
-              paddingLeft: "40px",
+            <div className="footer-nova-col" style={{
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
               gap: "8px",
+              borderLeft: "1px solid rgba(255,255,255,0.08)",
+              paddingLeft: "40px",
             }}>
               <p style={{ fontSize: "9px", letterSpacing: "0.22em", opacity: 0.4, marginBottom: "6px" }}>
                 WEBSITE BY

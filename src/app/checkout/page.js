@@ -89,8 +89,8 @@ export default function CheckoutPage() {
     }
   }
 
-  // Sharp, clean input styling — no rounded corners
-  const inputBase = "w-full h-[52px] border bg-white px-4 text-sm text-[#241816] outline-none transition-colors placeholder:text-[#A68B7F]";
+  // Sharp, clean input styling — text-[16px] prevents iOS viewport zoom on focus
+  const inputBase = "w-full h-[52px] border bg-white px-4 text-[16px] text-[#241816] outline-none transition-colors placeholder:text-[#A68B7F]";
   const inputNormal = `${inputBase} border-[#C4B5A5] focus:border-[#4A100E]`;
   const inputError = `${inputBase} border-red-400 focus:border-red-500`;
 
@@ -126,7 +126,7 @@ export default function CheckoutPage() {
           ← BACK TO CART
         </Link>
 
-        <h1 className="mb-10 mt-6 text-[36px] font-semibold tracking-tight">Checkout</h1>
+        <h1 className="mb-10 mt-6 text-3xl font-semibold tracking-tight md:text-[36px]">Checkout</h1>
 
         {/* Server error */}
         {serverError && (
@@ -195,12 +195,16 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={items.length === 0 || submitting}
-              className="flex w-full items-center justify-center gap-3 bg-[#4A100E] py-5 text-[12px] font-semibold tracking-[0.2em] text-white transition-colors hover:bg-[#641B17] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 bg-[#4A100E] py-5 text-[11px] font-semibold tracking-[0.14em] text-white transition-colors hover:bg-[#641B17] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? (
                 <><Loader2 size={16} className="animate-spin" /> PLACING ORDER</>
               ) : (
-                `PLACE ORDER — RS. ${total.toLocaleString("en-PK")}`
+                <>
+                  <span>PLACE ORDER</span>
+                  <span style={{ opacity: 0.75 }}>·</span>
+                  <span>RS. {total.toLocaleString("en-PK")}</span>
+                </>
               )}
             </button>
 

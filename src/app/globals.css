@@ -1445,3 +1445,172 @@ main {
 .product-card .wishlist-btn:focus {
   opacity: 1 !important;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   COMPREHENSIVE MOBILE FIXES
+═══════════════════════════════════════════════════════════ */
+
+/* ── 1. Touch devices: always show QUICK VIEW on cards ──── */
+@media (hover: none) {
+  .product-card-cta {
+    transform: translateY(0) !important;
+  }
+  .wishlist-btn {
+    opacity: 1 !important;
+  }
+}
+
+/* ── 2. Hero scroll indicator — hide on mobile ──────────── */
+@media (max-width: 768px) {
+  .hero-scroll-indicator {
+    display: none;
+  }
+
+  /* Hero content — reduce top padding on small screens */
+  .hero-full-content {
+    padding: 24px 5% 48px !important;
+  }
+
+  /* Hero urdu text — tighter line height */
+  .hero-urdu {
+    font-size: 13px;
+    line-height: 2;
+    margin-bottom: 24px;
+  }
+
+  /* CTA group — stack on very small screens */
+  .hero-cta-group {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .btn-primary {
+    padding: 14px 24px;
+    font-size: 10px;
+  }
+
+  /* Product grid — single column on very small phones */
+  .product-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  /* Product info text — readable at single column */
+  .product-info-name {
+    font-size: 14px;
+  }
+
+  .product-info-price {
+    font-size: 14px;
+  }
+
+  /* Campaign desc — full width on mobile */
+  .campaign-desc {
+    max-width: 100%;
+  }
+
+  /* Newsletter form — fix double border on stacked layout */
+  .newsletter-form input {
+    border-right: 1.5px solid var(--beige) !important;
+    border-bottom: none !important;
+  }
+
+  .newsletter-form button {
+    border-top: none;
+  }
+
+  /* Footer — reduce excessive top padding */
+  .footer {
+    padding: 40px 5% 24px !important;
+  }
+
+  /* Footer grid — single column on small phones */
+  .footer-grid {
+    grid-template-columns: 1fr !important;
+    gap: 28px !important;
+  }
+
+  /* NOVA.CS column — remove left border and padding on mobile */
+  .footer-nova-col {
+    border-left: none !important;
+    padding-left: 0 !important;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 24px;
+  }
+
+  /* Collection hero — reduce height on mobile */
+  .collection-hero {
+    padding: 48px 5% 36px !important;
+  }
+
+  /* Section title — slightly smaller */
+  .section-title {
+    font-size: clamp(28px, 7vw, 44px);
+  }
+
+  /* Poetry section — tighter */
+  .urdu-poetry-section {
+    padding: 60px 5% !important;
+  }
+
+  .urdu-line {
+    font-size: clamp(18px, 5vw, 28px);
+  }
+
+  /* Drawer overlay — prevent background scroll */
+  .nav-drawer-overlay.open {
+    touch-action: none;
+  }
+
+  /* About page grids */
+  .about-story-grid,
+  .about-vision-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+  }
+
+  /* Track order result cards */
+  .track-result-card {
+    padding: 16px !important;
+  }
+}
+
+/* ── 3. Prevent iOS viewport zoom on input focus ─────────
+   iOS zooms in when any input has font-size < 16px.
+   These overrides ensure 16px on mobile only.
+─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  input[type="month"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  .newsletter-form input {
+    font-size: 16px !important;
+  }
+
+  .input-premium {
+    font-size: 16px !important;
+  }
+}
+
+/* ── 4. Product card aspect ratio on single-col mobile ──── */
+@media (max-width: 480px) {
+  .product-image {
+    aspect-ratio: 4/5;
+  }
+}
+
+/* ── 5. Poetry section watermark — smaller on mobile ────── */
+@media (max-width: 768px) {
+  .urdu-poetry-section::before {
+    font-size: clamp(40px, 20vw, 80px);
+  }
+}
