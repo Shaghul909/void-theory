@@ -1721,3 +1721,11 @@ main, section, div {
     ) !important;
   }
 }
+
+/* ── NAVBAR ICON VISIBILITY ─────────────────────────────── */
+/* Search + Wishlist only show on desktop — drawer has them on mobile */
+@media (max-width: 768px) {
+  .nav-icon-desktop {
+    display: none !important;
+  }
+}

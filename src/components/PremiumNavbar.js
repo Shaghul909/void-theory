@@ -76,8 +76,9 @@ export default function PremiumNavbar() {
 
           {/* RIGHT: Icons */}
           <div className="nav-actions-right">
-            <Link href="/search" aria-label="Search"><Search size={18} strokeWidth={1.5} /></Link>
-            <Link href="/wishlist" aria-label="Wishlist"><Heart size={18} strokeWidth={1.5} /></Link>
+            {/* Search + Wishlist — hidden on mobile, accessible via drawer */}
+            <Link href="/search" aria-label="Search" className="nav-icon-desktop"><Search size={18} strokeWidth={1.5} /></Link>
+            <Link href="/wishlist" aria-label="Wishlist" className="nav-icon-desktop"><Heart size={18} strokeWidth={1.5} /></Link>
             <AccountIcon />
             <CartIcon />
           </div>
