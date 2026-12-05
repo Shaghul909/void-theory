@@ -158,6 +158,7 @@ export default function AboutPage() {
             return (
               <div
                 key={value.title}
+                className="about-value-card"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -166,6 +167,7 @@ export default function AboutPage() {
                   padding: "32px",
                   border: "1px solid var(--beige-light)",
                   transition: "background 0.3s ease",
+                  overflow: "hidden",
                 }}
               >
                 <div style={{

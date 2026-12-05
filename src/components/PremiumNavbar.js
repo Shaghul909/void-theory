@@ -59,13 +59,12 @@ export default function PremiumNavbar() {
             aria-label="Open menu"
             aria-expanded={open}
           >
-            {/* Animated 3-line hamburger */}
             <span className="ham-lines" aria-hidden="true">
               <span style={{ width: "22px" }} />
               <span style={{ width: "14px" }} />
               <span style={{ width: "18px" }} />
             </span>
-            <span style={{ fontSize: "9px", fontWeight: 600, letterSpacing: "0.22em" }}>
+            <span className="nav-menu-label" style={{ fontSize: "9px", fontWeight: 600, letterSpacing: "0.22em" }}>
               MENU
             </span>
           </button>

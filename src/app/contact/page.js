@@ -82,14 +82,13 @@ export default function ContactPage() {
     <main className="min-h-screen bg-[#F5EFE7] text-[#4A100E]">
 
       {/* HERO SECTION */}
-
-      <section className="px-6 py-20 text-center md:py-28">
+      <section className="contact-hero px-6 py-20 text-center md:py-28">
 
         <p className="mb-5 text-[11px] font-semibold tracking-[0.35em]">
           GET IN TOUCH
         </p>
 
-        <h1 className="font-serif text-5xl leading-tight md:text-7xl">
+        <h1 className="contact-heading font-serif text-5xl leading-tight md:text-7xl">
           Let's Start a
           <br />
           Conversation.
