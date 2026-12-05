@@ -1729,3 +1729,37 @@ main, section, div {
     display: none !important;
   }
 }
+
+/* ── COLLECTION PAGE GRID ───────────────────────────────── */
+/* Desktop: 3 columns. Tablet: 2. Mobile: 1 full-width */
+.collection-grid {
+  grid-template-columns: repeat(3, 1fr) !important;
+}
+
+@media (max-width: 900px) {
+  .collection-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .collection-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ── PRICE TYPOGRAPHY ───────────────────────────────────── */
+/* Use Cormorant Garamond for prices — elegant, premium numerics */
+.product-info-price {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  font-variant-numeric: lining-nums;
+}
+
+/* Price on product detail page */
+.product-price {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-variant-numeric: lining-nums;
+}

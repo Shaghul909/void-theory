@@ -102,7 +102,7 @@ export default async function TshirtsPage() {
             </Link>
           </div>
         ) : (
-          <div className="product-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "32px 24px" }}>
+          <div className="product-grid collection-grid" style={{ gap: "32px 24px" }}>
             {products.map((product) => (
               <Link
                 href={`/product/${product.slug}`}

@@ -231,7 +231,7 @@ export default function ProductDetails({ product, stockMap }) {
               {product.name}
             </h1>
 
-            <p className="mt-5 text-lg">
+            <p className="mt-5 text-lg product-price">
               Rs. {product.price.toLocaleString("en-PK")}
             </p>
 
