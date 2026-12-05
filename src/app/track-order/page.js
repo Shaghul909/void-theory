@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { Search, Loader2 } from "lucide-react";
 
-export const metadata = { robots: "noindex" };
-
 const STATUS_STEPS = ["Pending", "Confirmed", "Processing", "Shipped", "Delivered"];
 
 const STATUS_LABELS = {
